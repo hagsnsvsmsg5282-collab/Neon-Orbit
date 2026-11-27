@@ -3,263 +3,384 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Orbit</title>
+  <title>Neon Orbit — Telegram Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0f172a;
-      --card-2: #162038;
-      --line: rgba(148, 163, 184, 0.16);
+      --bg: #050811;
+      --panel: #0c1324;
+      --panel-2: #121c34;
+      --border: rgba(148, 163, 184, 0.16);
       --cyan: #22d3ee;
-      --purple: #a855f7;
+      --violet: #a855f7;
+      --pink: #ec4899;
       --gold: #fbbf24;
-      --green: #34d399;
+      --emerald: #34d399;
+      --rose: #fb7185;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at 50% -15%, #1e1b4b 0%, #091124 42%, var(--bg) 80%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       padding: 12px;
     }
-    .wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+    .app { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Header */
     .header {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px 14px;
+      background: rgba(12, 19, 36, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .title { font-size: 17px; font-weight: 800; color: var(--cyan); }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .coins {
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .orb-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #050811;
+      flex-shrink: 0;
+      animation: floatBadge 3s ease-in-out infinite;
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); box-shadow: 0 0 16px rgba(34, 211, 238, 0.35); }
+      50% { transform: translateY(-2px); box-shadow: 0 0 24px rgba(168, 85, 247, 0.45); }
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-user { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wallet-chip {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.38);
       color: var(--gold);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
+      white-space: nowrap;
     }
+
+    /* Notice Banner */
+    .notice-bar {
+      display: none;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 13px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #e2e8f0;
+      text-align: center;
+    }
+    .notice-bar.show { display: block; }
+
+    /* Navigation */
     .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      background: rgba(12, 19, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 15px;
       padding: 5px;
     }
-    .tab {
+    .tab-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 10px;
+      padding: 9px 4px;
+      border-radius: 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .tab.active { background: var(--cyan); color: #061018; }
-    .panel {
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--cyan), #38bdf8);
+      color: #041018;
+      box-shadow: 0 4px 14px rgba(34, 211, 238, 0.25);
+    }
+
+    /* Views */
+    .view {
       display: none;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
+      background: rgba(12, 19, 36, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       padding: 14px;
+      animation: fadeSlide 0.22s ease;
     }
-    .panel.active { display: block; }
-    .hud {
+    .view.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HUD */
+    .hud-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 10px;
     }
-    .hud-box {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 8px;
+    .hud-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 10px;
       text-align: center;
     }
-    .hud-box small { display: block; font-size: 10px; color: var(--muted); }
-    .hud-box strong { display: block; font-size: 15px; margin-top: 2px; }
-    .canvas-box {
+    .hud-card span { display: block; font-size: 10px; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; }
+    .hud-card strong { display: block; font-size: 15px; font-weight: 800; margin-top: 2px; color: var(--text); }
+
+    /* Game Stage */
+    .stage {
+      position: relative;
       width: 100%;
-      height: 270px;
-      background: #050811;
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      height: 285px;
+      border-radius: 16px;
       overflow: hidden;
+      background: #040711;
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      box-shadow: inset 0 0 35px rgba(34, 211, 238, 0.06);
     }
-    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    canvas#gameCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 11px; }
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 11px;
+      border-radius: 13px;
+      padding: 12px 14px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-cyan { background: var(--cyan); color: #051018; }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .msg {
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cyan { background: linear-gradient(135deg, var(--cyan), #38bdf8); color: #041018; }
+    .btn-violet { background: linear-gradient(135deg, var(--violet), var(--pink)); color: #fff; }
+    .status-text {
       margin-top: 10px;
       font-size: 12px;
       color: var(--muted);
       text-align: center;
       min-height: 18px;
     }
-    .row-card {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
+
+    /* Rewards */
+    .reward-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       margin-bottom: 10px;
     }
-    .row-card h3 { font-size: 14px; margin-bottom: 3px; }
-    .row-card p { font-size: 12px; color: var(--muted); }
-    .row-card .btn { padding: 9px 13px; flex-shrink: 0; }
-    .ad-status-pill {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
+    .reward-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .reward-card p { font-size: 12px; color: var(--muted); }
+    .reward-card .btn { padding: 10px 14px; flex-shrink: 0; }
+    .sdk-pill {
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 11px;
+      padding: 8px 11px;
       font-size: 11.5px;
-      color: var(--green);
+      color: var(--emerald);
       margin-bottom: 10px;
       word-break: break-all;
     }
-    .lb-top {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
+
+    /* Leaderboard */
+    .lb-banner {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
     }
-    .lb-top strong { font-size: 20px; color: var(--cyan); }
-    .lb-list { display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow-y: auto; }
+    .lb-banner small { font-size: 11px; color: var(--muted); display: block; }
+    .lb-banner strong { font-size: 21px; font-weight: 900; color: var(--cyan); }
+    .lb-scroll { display: flex; flex-direction: column; gap: 7px; max-height: 285px; overflow-y: auto; }
     .lb-item {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 9px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      gap: 10px;
     }
-    .info { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
-    .info h3 { color: var(--text); font-size: 14px; margin: 8px 0 4px; }
-    .info h3:first-child { margin-top: 0; }
-    .info a { color: var(--cyan); }
+    .lb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .medal {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .medal.top1 { background: rgba(251, 191, 36, 0.22); color: #fde047; }
+    .medal.top2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; }
+    .medal.top3 { background: rgba(217, 119, 6, 0.22); color: #fdba74; }
+    .lb-player { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+    .lb-sub { font-size: 11px; color: var(--muted); }
+    .lb-pts { font-size: 13px; font-weight: 800; color: var(--gold); text-align: right; }
+
+    /* Rules */
+    .rules-box { font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+    .rules-box h3 { color: var(--text); font-size: 14px; margin: 10px 0 4px; }
+    .rules-box h3:first-child { margin-top: 0; }
+    .rules-box a { color: var(--cyan); text-decoration: none; }
+
+    /* Maintenance Overlay */
+    .maint-box {
+      display: none;
+      background: var(--panel);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+    }
+    .maint-box.show { display: block; }
+    .maint-box h2 { color: var(--rose); font-size: 18px; margin-bottom: 8px; }
+    .maint-box p { color: var(--muted); font-size: 13px; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="app">
     <div class="header">
-      <div>
-        <div class="title">NEON ORBIT</div>
-        <div class="sub" id="playerSub">@player</div>
-      </div>
-      <div class="coins">⚡ <span id="coinVal">0</span></div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" onclick="setTab('game', this)">Game</button>
-      <button class="tab" onclick="setTab('rewards', this)">Rewards</button>
-      <button class="tab" onclick="setTab('lb', this)">Users (<span id="tabUserCount">0</span>)</button>
-      <button class="tab" onclick="setTab('rules', this)">Rules</button>
-    </div>
-
-    <!-- GAME -->
-    <div id="panel-game" class="panel active">
-      <div class="hud">
-        <div class="hud-box"><small>SCORE</small><strong id="scVal">0</strong></div>
-        <div class="hud-box"><small>BEST</small><strong id="bestVal">0</strong></div>
-        <div class="hud-box"><small>BONUS</small><strong id="rateVal">+5/5pt</strong></div>
-      </div>
-      <div class="canvas-box" id="cBox">
-        <canvas id="c"></canvas>
-      </div>
-      <div class="btns">
-        <button class="btn btn-cyan" onclick="startGame()">Start</button>
-        <button class="btn btn-purple" onclick="switchRing()">Switch Ring</button>
-      </div>
-      <div class="msg" id="gMsg">Easy mode: Tap ring or "Switch Ring" to avoid meteors.</div>
-    </div>
-
-    <!-- REWARDS -->
-    <div id="panel-rewards" class="panel">
-      <div class="ad-status-pill" id="adDiag">Ad Block Status: Checking...</div>
-
-      <div class="row-card">
-        <div>
-          <h3>Daily Check-In</h3>
-          <p id="dText">Claim +25 Coins once every 24 hours.</p>
+      <div class="brand">
+        <div class="orb-badge">NO</div>
+        <div style="min-width:0;">
+          <div class="brand-name">NEON ORBIT</div>
+          <div class="brand-user" id="userHandle">@player</div>
         </div>
-        <button class="btn btn-cyan" onclick="claimDaily()">Claim</button>
       </div>
-
-      <div class="row-card">
-        <div>
-          <h3>Rewarded Ad</h3>
-          <p id="aText">Watch an ad to earn +50 Coins.</p>
-        </div>
-        <button class="btn btn-purple" id="adBtn" onclick="showAd()">Watch Ad</button>
-      </div>
-
-      <div class="msg" id="rMsg">Ads open only when you tap Watch Ad.</div>
+      <div class="wallet-chip">⚡ <span id="walletCoins">0</span></div>
     </div>
 
-    <!-- LEADERBOARD & TOTAL USERS -->
-    <div id="panel-lb" class="panel">
-      <div class="lb-top">
-        <div>
-          <div class="sub" style="margin:0;">Total Users Joined</div>
-          <strong id="totalUsersVal">0</strong>
-        </div>
-        <div class="sub">Sorted by Coins</div>
-      </div>
-      <div class="lb-list" id="lbList">
-        <div class="lb-item"><span class="sub">Connecting to database...</span></div>
-      </div>
+    <div class="notice-bar" id="noticeBar"></div>
+
+    <div class="maint-box" id="maintBox">
+      <h2>Scheduled Maintenance</h2>
+      <p id="maintMsg">Neon Orbit is temporarily undergoing updates. Please check back shortly.</p>
     </div>
 
-    <!-- RULES -->
-    <div id="panel-rules" class="panel">
-      <div class="info">
-        <h3>How to Play</h3>
-        <p>Switch between inner and outer orbit to dodge meteors. Every 5 points gives bonus game coins.</p>
-        <h3>Fair Play</h3>
-        <p>No forced ad clicks, bots, or scripts. Rewards are in-app coins only.</p>
-        <h3>Privacy</h3>
-        <p>Basic game stats sync to Firebase. <a href="https://neonorbitpro.blogspot.com/p/privacy-policy-neon-orbit.html" target="_blank">Privacy Policy</a></p>
+    <div id="mainAppShell">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchView('game', this)">Play</button>
+        <button class="tab-btn" onclick="switchView('rewards', this)">Rewards</button>
+        <button class="tab-btn" onclick="switchView('lb', this)">Rank (<span id="hdrUserTotal">0</span>)</button>
+        <button class="tab-btn" onclick="switchView('rules', this)">Rules</button>
       </div>
+
+      <!-- GAME VIEW -->
+      <section id="view-game" class="view active" style="margin-top:10px;">
+        <div class="hud-grid">
+          <div class="hud-card"><span>SCORE</span><strong id="hudScore">0</strong></div>
+          <div class="hud-card"><span>BEST</span><strong id="hudBest">0</strong></div>
+          <div class="hud-card"><span>REWARD</span><strong id="hudBonus">+5 / 5pt</strong></div>
+        </div>
+
+        <div class="stage" id="stageBox">
+          <canvas id="gameCanvas"></canvas>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-cyan" id="startBtn" onclick="startGame()">Start Orbit</button>
+          <button class="btn btn-violet" onclick="switchOrbit()">Switch Ring</button>
+        </div>
+        <div class="status-text" id="gameStatus">Smooth mode: Tap arena or "Switch Ring" to dodge meteors.</div>
+      </section>
+
+      <!-- REWARDS VIEW -->
+      <section id="view-rewards" class="view" style="margin-top:10px;">
+        <div class="sdk-pill" id="sdkStatus">AdsGram Block: 62272 • Initializing...</div>
+
+        <div class="reward-card">
+          <div>
+            <h3>Daily Check-In</h3>
+            <p id="dailyDesc">Claim +25 Coins once every 24 hours.</p>
+          </div>
+          <button class="btn btn-cyan" id="dailyBtn" onclick="claimDaily()">Claim</button>
+        </div>
+
+        <div class="reward-card">
+          <div>
+            <h3>Rewarded Video Ad</h3>
+            <p id="adDesc">Watch a sponsored ad to earn +50 Coins.</p>
+          </div>
+          <button class="btn btn-violet" id="adBtn" onclick="watchAd()">Watch Ad</button>
+        </div>
+
+        <div class="status-text" id="rewardStatus">Ads are optional and triggered only on user tap.</div>
+      </section>
+
+      <!-- LEADERBOARD VIEW -->
+      <section id="view-lb" class="view" style="margin-top:10px;">
+        <div class="lb-banner">
+          <div>
+            <small>TOTAL JOINED USERS</small>
+            <strong id="lbTotalUsers">0</strong>
+          </div>
+          <div style="text-align:right;">
+            <small>TOP ORBITERS</small>
+            <span style="font-size:12px;font-weight:700;color:var(--emerald);">Live Firebase Sync</span>
+          </div>
+        </div>
+
+        <div class="lb-scroll" id="lbList">
+          <div class="lb-item"><span class="lb-sub">Loading leaderboard...</span></div>
+        </div>
+      </section>
+
+      <!-- RULES VIEW -->
+      <section id="view-rules" class="view" style="margin-top:10px;">
+        <div class="rules-box">
+          <h3>Gameplay & Coins</h3>
+          <p>Guide your orb across inner and outer rings, dodge incoming meteors, and earn in-app Neon Coins through gameplay, daily check-ins, and optional rewarded ads.</p>
+          <h3>Fair Play Policy</h3>
+          <p>Automated bots, clickers, or multiple accounts are prohibited. Ads are never forced or misleadingly incentivized.</p>
+          <h3>Privacy</h3>
+          <p>Basic player profile, score, and coin balance sync to Firebase Realtime Database. <a href="https://neonorbitpro.blogspot.com/p/privacy-policy-neon-orbit.html" target="_blank">Privacy Policy</a></p>
+        </div>
+      </section>
     </div>
   </div>
 
   <script>
-    // Put your real Firebase Realtime Database config here
+    // =========================================================================
+    // 1. FIREBASE REALTIME DATABASE CONFIG
+    // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_FIREBASE_API_KEY",
       authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
@@ -271,22 +392,28 @@
     };
 
     let db = null;
-    let hasDb = false;
+    let dbConnected = false;
     try {
       if (firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("YOUR_PROJECT_ID")) {
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
-        hasDb = true;
+        dbConnected = true;
       }
-    } catch (e) { console.error(e); }
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
 
+    // =========================================================================
+    // 2. TELEGRAM & PLAYER IDENTITY
+    // =========================================================================
     const tg = window.Telegram?.WebApp;
-    let uid = localStorage.getItem("no_uid");
+    let uid = localStorage.getItem("neon_uid");
     if (!uid) {
-      uid = "u_" + Math.random().toString(36).slice(2, 9);
-      localStorage.setItem("no_uid", uid);
+      uid = "u_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("neon_uid", uid);
     }
     let uname = "Player_" + uid.slice(-4);
+
     if (tg) {
       tg.ready();
       tg.expand();
@@ -294,321 +421,533 @@
       if (u?.id) uid = String(u.id);
       if (u?.first_name) uname = u.username ? "@" + u.username : u.first_name;
     }
-    document.getElementById("playerSub").textContent = uname;
+    document.getElementById("userHandle").textContent = uname;
 
+    // =========================================================================
+    // 3. LIVE CONFIG & ADSGRAM (Default Block ID: 62272)
+    // =========================================================================
     let cfg = {
-      adsgramBlockId: localStorage.getItem("no_block") || "",
-      adReward: Number(localStorage.getItem("no_ad_rew") || 50),
-      dailyReward: Number(localStorage.getItem("no_day_rew") || 25),
-      gameReward: Number(localStorage.getItem("no_gm_rew") || 5)
+      adsgramBlockId: localStorage.getItem("neon_block_id") || "62272",
+      adsEnabled: localStorage.getItem("neon_ads_enabled") !== "false",
+      adReward: Number(localStorage.getItem("neon_ad_reward") || 50),
+      dailyReward: Number(localStorage.getItem("neon_daily_reward") || 25),
+      gameReward: Number(localStorage.getItem("neon_game_reward") || 5),
+      gameSpeed: Number(localStorage.getItem("neon_game_speed") || 0.026),
+      maintenanceMode: localStorage.getItem("neon_maint_mode") === "true",
+      maintenanceText: localStorage.getItem("neon_maint_text") || "Neon Orbit is temporarily undergoing updates. Please check back shortly.",
+      announcement: localStorage.getItem("neon_announcement") || ""
     };
 
     let coins = 0;
-    let best = 0;
-    let adCtrl = null;
+    let bestScore = 0;
+    let adController = null;
 
-    function updateAdDiag() {
-      const id = (cfg.adsgramBlockId || "").trim();
-      const el = document.getElementById("adDiag");
-      if (!id) {
-        adCtrl = null;
-        el.style.color = "#fbbf24";
-        el.textContent = "Ad Block Status: Not set in Admin Panel yet";
+    function initAdsGram() {
+      const id = String(cfg.adsgramBlockId || "").trim();
+      const pill = document.getElementById("sdkStatus");
+
+      if (!cfg.adsEnabled) {
+        adController = null;
+        pill.style.color = "#fbbf24";
+        pill.style.borderColor = "rgba(251, 191, 36, 0.35)";
+        pill.style.background = "rgba(251, 191, 36, 0.1)";
+        pill.textContent = `AdsGram Block: ${id || "62272"} • Temporarily Paused`;
         return;
       }
+
+      if (!id) {
+        adController = null;
+        pill.style.color = "#fb7185";
+        pill.textContent = "AdsGram Block: Not configured";
+        return;
+      }
+
       if (window.Adsgram) {
         try {
-          adCtrl = window.Adsgram.init({ blockId: id });
-          el.style.color = "#34d399";
-          el.textContent = `Ad Block Status: Ready (Block ID: ${id})`;
-        } catch (err) {
-          adCtrl = null;
-          el.style.color = "#fb7185";
-          el.textContent = `Ad Block Status: Init error (${id})`;
+          adController = window.Adsgram.init({ blockId: id });
+          pill.style.color = "#34d399";
+          pill.style.borderColor = "rgba(52, 211, 153, 0.3)";
+          pill.style.background = "rgba(52, 211, 153, 0.1)";
+          pill.textContent = `AdsGram Block: ${id} • SDK Ready`;
+        } catch (e) {
+          adController = null;
+          pill.style.color = "#fb7185";
+          pill.textContent = `AdsGram Block: ${id} • Init Error`;
         }
       } else {
-        el.style.color = "#fb7185";
-        el.textContent = "Ad Block Status: AdsGram script not loaded";
+        pill.style.color = "#fb7185";
+        pill.textContent = `AdsGram Block: ${id} • SDK Script Loading...`;
       }
     }
 
-    function updateTexts() {
-      document.getElementById("dText").textContent = `Claim +${cfg.dailyReward} Coins once every 24 hours.`;
-      document.getElementById("aText").textContent = `Watch an ad to earn +${cfg.adReward} Coins.`;
-      document.getElementById("rateVal").textContent = `+${cfg.gameReward}/5pt`;
-      updateAdDiag();
+    function applyConfigToUi() {
+      document.getElementById("dailyDesc").textContent = `Claim +${cfg.dailyReward} Coins once every 24 hours.`;
+      document.getElementById("adDesc").textContent = `Watch a sponsored ad to earn +${cfg.adReward} Coins.`;
+      document.getElementById("hudBonus").textContent = `+${cfg.gameReward} / 5pt`;
+
+      const notice = document.getElementById("noticeBar");
+      if (cfg.announcement && cfg.announcement.trim()) {
+        notice.textContent = cfg.announcement.trim();
+        notice.classList.add("show");
+      } else {
+        notice.textContent = "";
+        notice.classList.remove("show");
+      }
+
+      const maintBox = document.getElementById("maintBox");
+      const mainShell = document.getElementById("mainAppShell");
+      if (cfg.maintenanceMode) {
+        document.getElementById("maintMsg").textContent = cfg.maintenanceText;
+        maintBox.classList.add("show");
+        mainShell.style.display = "none";
+      } else {
+        maintBox.classList.remove("show");
+        mainShell.style.display = "block";
+      }
+
+      initAdsGram();
     }
 
-    function renderStats() {
-      document.getElementById("coinVal").textContent = coins;
-      document.getElementById("bestVal").textContent = best;
+    function renderWallet() {
+      document.getElementById("walletCoins").textContent = coins;
+      document.getElementById("hudBest").textContent = bestScore;
     }
 
-    function saveUser() {
-      renderStats();
-      if (hasDb && db) {
+    function pushUserState() {
+      renderWallet();
+      if (dbConnected && db) {
         db.ref("neonOrbit/users/" + uid).update({
           name: uname,
           coins: coins,
-          bestScore: best,
-          updatedAt: Date.now()
+          bestScore: bestScore,
+          lastActive: Date.now()
         });
       }
     }
 
-    function addCoins(n) {
-      if (n <= 0) return;
-      coins += n;
-      saveUser();
+    function addCoins(amount) {
+      if (!amount || amount <= 0) return;
+      coins += amount;
+      pushUserState();
     }
 
-    updateTexts();
-    renderStats();
+    applyConfigToUi();
+    renderWallet();
 
-    if (hasDb && db) {
+    // =========================================================================
+    // 4. FIREBASE REALTIME LISTENERS
+    // =========================================================================
+    if (dbConnected && db) {
       db.ref("neonOrbit/config").on("value", (snap) => {
         const d = snap.val();
         if (!d) return;
         cfg.adsgramBlockId = d.adsgramBlockId ?? cfg.adsgramBlockId;
+        cfg.adsEnabled = d.adsEnabled !== undefined ? Boolean(d.adsEnabled) : cfg.adsEnabled;
         cfg.adReward = Number(d.adReward ?? cfg.adReward);
         cfg.dailyReward = Number(d.dailyReward ?? cfg.dailyReward);
         cfg.gameReward = Number(d.gameReward ?? cfg.gameReward);
-        localStorage.setItem("no_block", cfg.adsgramBlockId);
-        localStorage.setItem("no_ad_rew", String(cfg.adReward));
-        localStorage.setItem("no_day_rew", String(cfg.dailyReward));
-        localStorage.setItem("no_gm_rew", String(cfg.gameReward));
-        updateTexts();
+        cfg.gameSpeed = Number(d.gameSpeed ?? cfg.gameSpeed);
+        cfg.maintenanceMode = Boolean(d.maintenanceMode);
+        cfg.maintenanceText = d.maintenanceText ?? cfg.maintenanceText;
+        cfg.announcement = d.announcement ?? cfg.announcement;
+
+        localStorage.setItem("neon_block_id", String(cfg.adsgramBlockId));
+        localStorage.setItem("neon_ads_enabled", String(cfg.adsEnabled));
+        localStorage.setItem("neon_ad_reward", String(cfg.adReward));
+        localStorage.setItem("neon_daily_reward", String(cfg.dailyReward));
+        localStorage.setItem("neon_game_reward", String(cfg.gameReward));
+        localStorage.setItem("neon_game_speed", String(cfg.gameSpeed));
+        localStorage.setItem("neon_maint_mode", String(cfg.maintenanceMode));
+        localStorage.setItem("neon_maint_text", String(cfg.maintenanceText));
+        localStorage.setItem("neon_announcement", String(cfg.announcement));
+
+        applyConfigToUi();
       });
 
-      const uRef = db.ref("neonOrbit/users/" + uid);
-      uRef.once("value").then((snap) => {
+      const myRef = db.ref("neonOrbit/users/" + uid);
+      myRef.once("value").then((snap) => {
         if (snap.exists()) {
           const val = snap.val();
           coins = Number(val.coins || 0);
-          best = Number(val.bestScore || 0);
-          renderStats();
-          uRef.update({ name: uname, updatedAt: Date.now() });
+          bestScore = Number(val.bestScore || 0);
+          renderWallet();
+          myRef.update({ name: uname, lastActive: Date.now() });
         } else {
           coins = 0;
-          best = 0;
-          uRef.set({ name: uname, coins: 0, bestScore: 0, joinedAt: Date.now(), updatedAt: Date.now() });
-          renderStats();
+          bestScore = 0;
+          myRef.set({
+            name: uname,
+            coins: 0,
+            bestScore: 0,
+            joinedAt: Date.now(),
+            lastActive: Date.now()
+          });
+          renderWallet();
+        }
+      });
+
+      // Live balance sync if Admin adjusts user's coins directly
+      myRef.on("value", (snap) => {
+        if (!snap.exists()) return;
+        const val = snap.val();
+        if (typeof val.coins === "number") {
+          coins = val.coins;
+          bestScore = Number(val.bestScore || bestScore);
+          renderWallet();
         }
       });
 
       db.ref("neonOrbit/users").on("value", (snap) => {
-        const obj = snap.val() || {};
-        const arr = Object.entries(obj).map(([id, v]) => ({
+        const raw = snap.val() || {};
+        const players = Object.entries(raw).map(([id, info]) => ({
           id,
-          name: v?.name || "Player",
-          coins: Number(v?.coins || 0),
-          bestScore: Number(v?.bestScore || 0)
+          name: info?.name || "Player",
+          coins: Number(info?.coins || 0),
+          bestScore: Number(info?.bestScore || 0)
         }));
-        arr.sort((a, b) => b.coins - a.coins || b.bestScore - a.bestScore);
-        document.getElementById("totalUsersVal").textContent = arr.length;
-        document.getElementById("tabUserCount").textContent = arr.length;
+        players.sort((a, b) => (b.coins - a.coins) || (b.bestScore - a.bestScore));
 
-        const list = document.getElementById("lbList");
-        if (!arr.length) {
-          list.innerHTML = '<div class="lb-item"><span class="sub">No users yet</span></div>';
+        const total = players.length;
+        document.getElementById("lbTotalUsers").textContent = total;
+        document.getElementById("hdrUserTotal").textContent = total;
+
+        const listEl = document.getElementById("lbList");
+        if (!total) {
+          listEl.innerHTML = '<div class="lb-item"><span class="lb-sub">No players joined yet.</span></div>';
           return;
         }
-        list.innerHTML = arr.slice(0, 30).map((item, i) => `
-          <div class="lb-item">
-            <div><strong>#${i + 1}</strong> ${item.name}${item.id === uid ? " (You)" : ""}</div>
-            <div style="color:var(--gold);font-weight:700;">⚡ ${item.coins}</div>
-          </div>
-        `).join("");
+
+        listEl.innerHTML = players.slice(0, 30).map((p, idx) => {
+          const rank = idx + 1;
+          const medalCls = rank === 1 ? "medal top1" : rank === 2 ? "medal top2" : rank === 3 ? "medal top3" : "medal";
+          return `
+            <div class="lb-item">
+              <div class="lb-left">
+                <div class="${medalCls}">#${rank}</div>
+                <div style="min-width:0;">
+                  <div class="lb-player">${escapeHtml(p.name)}${p.id === uid ? " • You" : ""}</div>
+                  <div class="lb-sub">Best Score: ${p.bestScore}</div>
+                </div>
+              </div>
+              <div class="lb-pts">⚡ ${p.coins}</div>
+            </div>
+          `;
+        }).join("");
       });
     } else {
       document.getElementById("lbList").innerHTML =
-        '<div class="lb-item"><span class="sub">Add Firebase config to show live users & leaderboard</span></div>';
+        '<div class="lb-item"><span class="lb-sub">Connect Firebase Realtime Database to display live users & rankings.</span></div>';
     }
 
-    function setTab(name, btn) {
-      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, DAILY CHECK-IN & REWARDED AD
+    // =========================================================================
+    function switchView(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("panel-" + name).classList.add("active");
-      if (name === "game") fitCanvas();
+      document.getElementById("view-" + name).classList.add("active");
+      if (name === "game") resizeStage();
     }
 
     function claimDaily() {
       const today = new Date().toISOString().slice(0, 10);
-      const key = "no_claimed_" + uid;
+      const key = "neon_daily_" + uid;
       if (localStorage.getItem(key) === today) {
-        document.getElementById("rMsg").textContent = "Already claimed today.";
+        document.getElementById("rewardStatus").textContent = "Already claimed today. Come back tomorrow!";
         return;
       }
       localStorage.setItem(key, today);
       addCoins(cfg.dailyReward);
-      document.getElementById("rMsg").textContent = `Claimed +${cfg.dailyReward} Coins!`;
+      document.getElementById("rewardStatus").textContent = `Claimed +${cfg.dailyReward} Coins!`;
     }
 
-    async function showAd() {
+    async function watchAd() {
       const btn = document.getElementById("adBtn");
-      const msg = document.getElementById("rMsg");
-      if (!adCtrl) {
-        msg.textContent = "No valid Block ID active yet.";
+      const status = document.getElementById("rewardStatus");
+
+      if (!cfg.adsEnabled) {
+        status.textContent = "Ads are temporarily paused.";
         return;
       }
+      if (!adController) {
+        status.textContent = "Ad SDK not ready yet. Check Block ID or try again.";
+        return;
+      }
+
       btn.disabled = true;
-      msg.textContent = "Loading ad...";
+      status.textContent = "Loading sponsored video...";
       try {
-        await adCtrl.show();
+        await adController.show();
         addCoins(cfg.adReward);
-        msg.textContent = `Rewarded +${cfg.adReward} Coins!`;
+        status.textContent = `Rewarded +${cfg.adReward} Coins!`;
       } catch (_) {
-        msg.textContent = "Ad not shown or skipped right now.";
+        status.textContent = "Ad closed early or no ad available right now.";
       } finally {
         btn.disabled = false;
       }
     }
 
-    // Easy Arcade Game
-    const cBox = document.getElementById("cBox");
-    const c = document.getElementById("c");
-    const ctx = c.getContext("2d");
-    let w = 360, h = 270;
+    // =========================================================================
+    // 6. PROFESSIONAL ANIMATED NEON ORBIT ENGINE
+    // =========================================================================
+    const stageBox = document.getElementById("stageBox");
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
-    function fitCanvas() {
-      const r = cBox.getBoundingClientRect();
-      if (r.width < 40) return;
-      w = Math.floor(r.width);
-      h = Math.floor(r.height);
+    let viewW = 380, viewH = 285;
+    const stars = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.6 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function resizeStage() {
+      const rect = stageBox.getBoundingClientRect();
+      if (rect.width < 40) return;
+      viewW = Math.floor(rect.width);
+      viewH = Math.floor(rect.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      c.width = w * dpr;
-      c.height = h * dpr;
+      canvas.width = viewW * dpr;
+      canvas.height = viewH * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!running) drawPreview();
+      if (!gameActive) renderFrame(performance.now() * 0.001);
     }
-    new ResizeObserver(fitCanvas).observe(cBox);
+    new ResizeObserver(resizeStage).observe(stageBox);
 
-    let running = false;
-    let angle = -Math.PI / 2;
-    let inner = true;
+    let gameActive = false;
+    let orbAngle = -Math.PI / 2;
+    let innerOrbit = true;
     let score = 0;
     let meteors = [];
+    let particles = [];
+    let trail = [];
     let tick = 0;
-    let loopId = null;
+    let animFrame = null;
 
-    function switchRing() {
-      if (running) inner = !inner;
+    function switchOrbit() {
+      if (!gameActive) return;
+      innerOrbit = !innerOrbit;
+      const cx = viewW / 2, cy = viewH / 2;
+      const { r1, r2 } = getOrbitRadii();
+      const rad = innerOrbit ? r1 : r2;
+      spawnBurst(cx + Math.cos(orbAngle) * rad, cy + Math.sin(orbAngle) * rad, "#22d3ee", 8);
     }
-    c.addEventListener("pointerdown", (e) => { e.preventDefault(); switchRing(); });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      switchOrbit();
+    });
 
     function startGame() {
-      fitCanvas();
-      running = true;
-      angle = -Math.PI / 2;
-      inner = true;
+      resizeStage();
+      gameActive = true;
+      orbAngle = -Math.PI / 2;
+      innerOrbit = true;
       score = 0;
       meteors = [];
+      particles = [];
+      trail = [];
       tick = 0;
-      document.getElementById("scVal").textContent = "0";
-      document.getElementById("gMsg").textContent = "Game started — easy pace!";
-      if (loopId) cancelAnimationFrame(loopId);
-      step();
+      document.getElementById("hudScore").textContent = "0";
+      document.getElementById("gameStatus").textContent = "Orbit engaged — tap to switch rings cleanly!";
+      if (animFrame) cancelAnimationFrame(animFrame);
+      loop(performance.now() * 0.001);
     }
 
-    function radii() {
-      const base = Math.min(w, h) * 0.42;
-      return { r1: Math.max(36, base * 0.5), r2: Math.max(66, base * 0.96) };
+    function getOrbitRadii() {
+      const maxRadius = Math.min(viewW, viewH) * 0.43;
+      return {
+        r1: Math.max(38, maxRadius * 0.50),
+        r2: Math.max(68, maxRadius * 0.96)
+      };
     }
 
-    function drawPreview() {
-      ctx.clearRect(0, 0, w, h);
-      const cx = w / 2, cy = h / 2;
-      const { r1, r2 } = radii();
-      [r1, r2].forEach(rad => {
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 1 + Math.random() * 2.2;
+        particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1, color });
+      }
+    }
+
+    function renderFrame(nowSec) {
+      ctx.clearRect(0, 0, viewW, viewH);
+      const cx = viewW / 2;
+      const cy = viewH / 2;
+      const { r1, r2 } = getOrbitRadii();
+
+      // Twinkling starfield
+      stars.forEach((s) => {
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * 2.4 + s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x * viewW, s.y * viewH, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+        ctx.fill();
+      });
+
+      // Orbit rings
+      [r1, r2].forEach((rad, idx) => {
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(34,211,238,0.32)";
+        ctx.strokeStyle = idx === 0 ? "rgba(34, 211, 238, 0.34)" : "rgba(168, 85, 247, 0.28)";
         ctx.lineWidth = 2;
         ctx.stroke();
       });
+
+      // Animated pulsar core
+      const pulseR = 16 + Math.sin(nowSec * 3.5) * 2.5;
+      const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, pulseR + 8);
+      coreGrad.addColorStop(0, "#e879f9");
+      coreGrad.addColorStop(0.6, "#7e22ce");
+      coreGrad.addColorStop(1, "rgba(126, 34, 206, 0)");
       ctx.beginPath();
-      ctx.arc(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1, 8, 0, Math.PI * 2);
-      ctx.fillStyle = "#22d3ee";
+      ctx.arc(cx, cy, pulseR + 8, 0, Math.PI * 2);
+      ctx.fillStyle = coreGrad;
       ctx.fill();
+
+      // Motion trail
+      for (let i = 0; i < trail.length; i++) {
+        const t = trail[i];
+        const ratio = (i + 1) / trail.length;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, 7 * ratio, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(34, 211, 238, ${(ratio * 0.28).toFixed(2)})`;
+        ctx.fill();
+      }
+
+      // Meteors
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        const mr = m.inner ? r1 : r2;
+        const mx = cx + Math.cos(m.angle) * mr;
+        const my = cy + Math.sin(m.angle) * mr;
+        const armed = m.age > 68;
+
+        if (!armed) {
+          const ringPulse = 11 + Math.sin(nowSec * 12) * 3;
+          ctx.beginPath();
+          ctx.arc(mx, my, ringPulse, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(251, 113, 133, 0.55)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = armed ? "#fb7185" : "rgba(251, 113, 133, 0.25)";
+        ctx.fill();
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3 * p.life, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Player Orb with glow
+      const pr = innerOrbit ? r1 : r2;
+      const px = cx + Math.cos(orbAngle) * pr;
+      const py = cy + Math.sin(orbAngle) * pr;
+
+      const glow = ctx.createRadialGradient(px, py, 2, px, py, 18);
+      glow.addColorStop(0, "#22d3ee");
+      glow.addColorStop(1, "rgba(34, 211, 238, 0)");
+      ctx.beginPath();
+      ctx.arc(px, py, 18, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ecfeff";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#22d3ee";
+      ctx.stroke();
     }
 
-    function step() {
-      if (!running) return;
+    function loop(nowMs) {
+      if (!gameActive) return;
       tick++;
-      ctx.clearRect(0, 0, w, h);
-      const cx = w / 2, cy = h / 2;
-      const { r1, r2 } = radii();
+      const nowSec = nowMs * 0.001;
+      const cx = viewW / 2;
+      const cy = viewH / 2;
+      const { r1, r2 } = getOrbitRadii();
 
-      [r1, r2].forEach((rad, i) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.strokeStyle = i === 0 ? "rgba(34,211,238,0.35)" : "rgba(168,85,247,0.30)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
+      const speed = Number(cfg.gameSpeed) || 0.026;
+      orbAngle += speed;
 
-      angle += 0.026; // slow & easy speed
-      const pr = inner ? r1 : r2;
-      const px = cx + Math.cos(angle) * pr;
-      const py = cy + Math.sin(angle) * pr;
+      const pr = innerOrbit ? r1 : r2;
+      const px = cx + Math.cos(orbAngle) * pr;
+      const py = cy + Math.sin(orbAngle) * pr;
 
-      if (tick % 85 === 0 && meteors.length < 3) {
+      trail.push({ x: px, y: py });
+      if (trail.length > 10) trail.shift();
+
+      if (tick % 88 === 0 && meteors.length < 3) {
         meteors.push({
-          a: angle + Math.PI * (0.7 + Math.random() * 0.6),
-          inRing: Math.random() < 0.5,
+          angle: orbAngle + Math.PI * (0.72 + Math.random() * 0.56),
+          inner: Math.random() < 0.5,
           age: 0,
-          life: 230
+          maxAge: 235
         });
       }
 
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
         m.age++;
-        const mr = m.inRing ? r1 : r2;
-        const mx = cx + Math.cos(m.a) * mr;
-        const my = cy + Math.sin(m.a) * mr;
-        const activeHit = m.age > 65;
+        const mr = m.inner ? r1 : r2;
+        const mx = cx + Math.cos(m.angle) * mr;
+        const my = cy + Math.sin(m.angle) * mr;
+        const armed = m.age > 68;
 
-        ctx.beginPath();
-        ctx.arc(mx, my, 7, 0, Math.PI * 2);
-        ctx.fillStyle = activeHit ? "#fb7185" : "rgba(251,113,133,0.25)";
-        ctx.fill();
-
-        if (!activeHit) {
-          ctx.beginPath();
-          ctx.arc(mx, my, 12, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(251,113,133,0.45)";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
-
-        if (activeHit && Math.hypot(px - mx, py - my) < 10) {
-          running = false;
-          if (score > best) best = score;
-          const earn = Math.floor(score / 5) * cfg.gameReward;
-          if (earn > 0) addCoins(earn);
-          else saveUser();
-          document.getElementById("gMsg").textContent = `Score: ${score} | Earned +${earn} Coins`;
+        if (armed && Math.hypot(px - mx, py - my) < 10.5) {
+          gameActive = false;
+          spawnBurst(px, py, "#fb7185", 16);
+          renderFrame(nowSec);
+          if (score > bestScore) bestScore = score;
+          const earned = Math.floor(score / 5) * cfg.gameReward;
+          if (earned > 0) addCoins(earned);
+          else pushUserState();
+          document.getElementById("gameStatus").textContent =
+            `Round finished! Score: ${score} • Earned +${earned} Coins`;
           return;
         }
 
-        if (m.age >= m.life) {
+        if (m.age >= m.maxAge) {
+          spawnBurst(mx, my, "#34d399", 6);
           meteors.splice(i, 1);
           score++;
-          document.getElementById("scVal").textContent = String(score);
+          document.getElementById("hudScore").textContent = String(score);
         }
       }
 
-      ctx.beginPath();
-      ctx.arc(px, py, 8, 0, Math.PI * 2);
-      ctx.fillStyle = "#22d3ee";
-      ctx.fill();
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.04;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
 
-      loopId = requestAnimationFrame(step);
+      renderFrame(nowSec);
+      animFrame = requestAnimationFrame(loop);
     }
 
-    fitCanvas();
+    resizeStage();
   </script>
 </body>
 </html>
