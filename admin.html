@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Orbit — Separate Admin Panel</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: #070913;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .admin-card {
+      width: 100%;
+      max-width: 420px;
+      background: #10162b;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h1 { font-size: 19px; color: #00f0ff; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      margin-bottom: 14px;
+    }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #070b18;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #00f0ff, #3b82f6);
+      color: #04060d;
+    }
+    .msg { margin-top: 10px; font-size: 12px; color: #00f0ff; text-align: center; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="admin-card">
+    <h1>NEON ORBIT ADMIN</h1>
+    <p class="sub">Manage AdsGram Block ID & Reward Config</p>
+    <span class="badge" id="dbBadge">Firebase: Checking...</span>
+
+    <div id="lockView">
+      <div class="form-group">
+        <label>Admin Access PIN</label>
+        <input type="password" id="pinInput" placeholder="Enter PIN (default: 1234)" />
+      </div>
+      <button onclick="loginAdmin()">Unlock</button>
+      <div class="msg" id="lockMsg"></div>
+    </div>
+
+    <div id="panelView" style="display:none;">
+      <div class="form-group">
+        <label>AdsGram Block ID</label>
+        <input type="text" id="blockIdInput" placeholder="Paste AdsGram Block ID" />
+      </div>
+      <div class="form-group">
+        <label>Rewarded Ad Coins</label>
+        <input type="number" id="adRewardInput" min="1" value="50" />
+      </div>
+      <div class="form-group">
+        <label>Daily Check-In Coins</label>
+        <input type="number" id="dailyRewardInput" min="1" value="25" />
+      </div>
+      <div class="form-group">
+        <label>Coins Per 5 Game Points</label>
+        <input type="number" id="gameRewardInput" min="0" value="5" />
+      </div>
+      <button onclick="saveConfig()">Save Config to Firebase</button>
+      <div class="msg" id="saveMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const ADMIN_PIN = "1234";
+    let db = null;
+    let dbConnected = false;
+
+    try {
+      if (firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("YOUR_PROJECT_ID")) {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        dbConnected = true;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
+    document.getElementById("dbBadge").textContent = dbConnected
+      ? "Firebase Realtime DB: Connected"
+      : "Firebase Realtime DB: Local Only (Add config)";
+
+    function loginAdmin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin !== ADMIN_PIN) {
+        document.getElementById("lockMsg").textContent = "Wrong PIN!";
+        return;
+      }
+      document.getElementById("lockView").style.display = "none";
+      document.getElementById("panelView").style.display = "block";
+      loadConfig();
+    }
+
+    function loadConfig() {
+      if (dbConnected && db) {
+        db.ref("neonOrbit/config").once("value").then((snap) => {
+          const cfg = snap.val() || {};
+          document.getElementById("blockIdInput").value = cfg.adsgramBlockId || localStorage.getItem("neon_adsgram_block") || "";
+          document.getElementById("adRewardInput").value = cfg.adReward ?? 50;
+          document.getElementById("dailyRewardInput").value = cfg.dailyReward ?? 25;
+          document.getElementById("gameRewardInput").value = cfg.gameReward ?? 5;
+        });
+      } else {
+        document.getElementById("blockIdInput").value = localStorage.getItem("neon_adsgram_block") || "";
+      }
+    }
+
+    async function saveConfig() {
+      const cfg = {
+        adsgramBlockId: document.getElementById("blockIdInput").value.trim(),
+        adReward: Math.max(1, parseInt(document.getElementById("adRewardInput").value || "50", 10)),
+        dailyReward: Math.max(1, parseInt(document.getElementById("dailyRewardInput").value || "25", 10)),
+        gameReward: Math.max(0, parseInt(document.getElementById("gameRewardInput").value || "5", 10)),
+        updatedAt: Date.now()
+      };
+
+      localStorage.setItem("neon_adsgram_block", cfg.adsgramBlockId);
+      const msgEl = document.getElementById("saveMsg");
+
+      if (dbConnected && db) {
+        try {
+          await db.ref("neonOrbit/config").set(cfg);
+          msgEl.textContent = "Saved to Firebase! User app updated live.";
+        } catch (err) {
+          msgEl.textContent = "Firebase error: " + err.message;
+        }
+      } else {
+        msgEl.textContent = "Saved locally. Connect Firebase config for live sync.";
+      }
+    }
+  </script>
+</body>
+</html>
