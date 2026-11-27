@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Orbit — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #070913;
+      --card: #10162b;
+      --neon-cyan: #00f0ff;
+      --neon-purple: #a855f7;
+      --neon-gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; }
+    body {
+      background: radial-gradient(circle at top, #131b3a 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+    .container { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+    header {
+      background: var(--card);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.08);
+    }
+    .brand h1 { font-size: 18px; color: var(--neon-cyan); letter-spacing: 0.5px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .balance-box {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: var(--neon-gold);
+      font-size: 14px;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--bg);
+      background: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+    }
+    .panel { display: none; background: var(--card); border-radius: 16px; padding: 14px; border: 1px solid rgba(255,255,255,0.08); }
+    .panel.active { display: block; }
+    canvas {
+      width: 100%;
+      height: 305px;
+      background: #04060d;
+      border-radius: 12px;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      display: block;
+    }
+    .controls { display: flex; gap: 10px; margin-top: 12px; }
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--neon-cyan), #3b82f6); color: #04060d; }
+    .btn-reward { background: linear-gradient(135deg, var(--neon-purple), #ec4899); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .task-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .task-info h3 { font-size: 14px; margin-bottom: 4px; }
+    .task-info p { font-size: 12px; color: var(--muted); }
+    .status-msg {
+      text-align: center;
+      font-size: 12px;
+      color: var(--neon-cyan);
+      min-height: 18px;
+      margin-top: 8px;
+      word-break: break-word;
+    }
+    .policy-text { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+    .policy-text h3 { color: var(--text); margin: 10px 0 4px; font-size: 14px; }
+    .policy-text a { color: var(--neon-cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>NEON ORBIT</h1>
+        <span id="playerName">Player</span>
+      </div>
+      <div class="balance-box">⚡ <span id="coinBalance">0</span> Coins</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('game', this)">Game</button>
+      <button class="tab-btn" onclick="switchTab('rewards', this)">Rewards</button>
+      <button class="tab-btn" onclick="switchTab('rules', this)">Rules</button>
+    </div>
+
+    <div id="panel-game" class="panel active">
+      <canvas id="orbitCanvas" width="380" height="305"></canvas>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="startGame()">Start Orbit</button>
+        <button class="btn btn-reward" onclick="switchOrbitDirection()">Switch Ring</button>
+      </div>
+      <div class="status-msg" id="gameStatus">Tap "Start Orbit" and switch rings to dodge meteors!</div>
+    </div>
+
+    <div id="panel-rewards" class="panel">
+      <div class="task-card">
+        <div class="task-info">
+          <h3>Daily Check-In Bonus</h3>
+          <p id="dailyDesc">Claim +25 Neon Coins once every 24 hours.</p>
+        </div>
+        <button class="btn btn-primary" style="flex:0 0 92px;" id="dailyBtn" onclick="claimDaily()">Claim</button>
+      </div>
+
+      <div class="task-card">
+        <div class="task-info">
+          <h3>Optional Rewarded Video</h3>
+          <p id="adDesc">Watch a short sponsored video to earn +50 Coins.</p>
+        </div>
+        <button class="btn btn-reward" style="flex:0 0 92px;" id="adBtn" onclick="watchRewardedAd()">Watch Ad</button>
+      </div>
+
+      <div class="status-msg" id="rewardStatus">All ads are 100% optional and user-initiated.</div>
+    </div>
+
+    <div id="panel-rules" class="panel">
+      <div class="policy-text">
+        <h3>How Neon Orbit Works</h3>
+        <p>Neon Orbit is a skill-based arcade mini-game. Earn in-app Neon Coins by dodging obstacles, completing daily check-ins, and watching optional rewarded ads.</p>
+        <h3>Fair Play & Ad Policy</h3>
+        <p>Users are never forced to watch or click advertisements. Automated clicks, scripts, or multiple accounts are strictly prohibited and will reset progress.</p>
+        <h3>Data & Privacy</h3>
+        <p>Basic player progress and app configuration are stored in Firebase Realtime Database. Privacy Policy: <a href="https://neonorbitpro.blogspot.com/p/privacy-policy-neon-orbit.html" target="_blank">View Policy</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    let dbConnected = false;
+    try {
+      if (firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("YOUR_PROJECT_ID")) {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        dbConnected = true;
+      }
+    } catch (e) {
+      console.warn("Firebase init fallback:", e);
+    }
+
+    const tg = window.Telegram?.WebApp;
+    let userId = localStorage.getItem("neon_orbit_uid");
+    if (!userId) {
+      userId = "guest_" + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem("neon_orbit_uid", userId);
+    }
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const tgUser = tg.initDataUnsafe?.user;
+      if (tgUser?.id) userId = String(tgUser.id);
+      if (tgUser?.first_name) {
+        document.getElementById("playerName").textContent = "@" + (tgUser.username || tgUser.first_name);
+      }
+    }
+
+    let appConfig = {
+      adsgramBlockId: localStorage.getItem("neon_adsgram_block") || "",
+      adReward: parseInt(localStorage.getItem("neon_ad_reward") || "50", 10),
+      dailyReward: parseInt(localStorage.getItem("neon_daily_reward") || "25", 10),
+      gameReward: parseInt(localStorage.getItem("neon_game_reward") || "5", 10)
+    };
+
+    let AdController = null;
+    function setupAdsGram() {
+      const blockId = (appConfig.adsgramBlockId || "").trim();
+      if (window.Adsgram && blockId) {
+        try {
+          AdController = window.Adsgram.init({ blockId });
+        } catch (err) {
+          AdController = null;
+        }
+      } else {
+        AdController = null;
+      }
+    }
+
+    function refreshRewardTexts() {
+      document.getElementById("dailyDesc").textContent = `Claim +${appConfig.dailyReward} Neon Coins once every 24 hours.`;
+      document.getElementById("adDesc").textContent = `Watch a short sponsored video to earn +${appConfig.adReward} Coins.`;
+    }
+
+    let coins = parseInt(localStorage.getItem("neon_orbit_coins") || "0", 10);
+    let bestScore = parseInt(localStorage.getItem("neon_orbit_best") || "0", 10);
+    const balanceEl = document.getElementById("coinBalance");
+
+    function renderCoins() {
+      balanceEl.textContent = coins;
+    }
+    renderCoins();
+    refreshRewardTexts();
+    setupAdsGram();
+
+    function syncUserData() {
+      localStorage.setItem("neon_orbit_coins", String(coins));
+      localStorage.setItem("neon_orbit_best", String(bestScore));
+      renderCoins();
+
+      if (dbConnected && db) {
+        db.ref("neonOrbit/users/" + userId).update({
+          coins: coins,
+          bestScore: bestScore,
+          lastDailyClaim: localStorage.getItem("neon_orbit_daily") || "",
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    function addCoins(amount) {
+      coins += amount;
+      syncUserData();
+    }
+
+    if (dbConnected && db) {
+      db.ref("neonOrbit/config").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          appConfig = {
+            adsgramBlockId: data.adsgramBlockId ?? appConfig.adsgramBlockId,
+            adReward: Number(data.adReward ?? appConfig.adReward),
+            dailyReward: Number(data.dailyReward ?? appConfig.dailyReward),
+            gameReward: Number(data.gameReward ?? appConfig.gameReward)
+          };
+          localStorage.setItem("neon_adsgram_block", appConfig.adsgramBlockId);
+          localStorage.setItem("neon_ad_reward", String(appConfig.adReward));
+          localStorage.setItem("neon_daily_reward", String(appConfig.dailyReward));
+          localStorage.setItem("neon_game_reward", String(appConfig.gameReward));
+          refreshRewardTexts();
+          setupAdsGram();
+        }
+      });
+
+      db.ref("neonOrbit/users/" + userId).once("value").then((snapshot) => {
+        const uData = snapshot.val();
+        if (uData && typeof uData.coins === "number") {
+          coins = Math.max(coins, uData.coins);
+          bestScore = Math.max(bestScore, Number(uData.bestScore || 0));
+          if (uData.lastDailyClaim) {
+            localStorage.setItem("neon_orbit_daily", uData.lastDailyClaim);
+          }
+          localStorage.setItem("neon_orbit_coins", String(coins));
+          localStorage.setItem("neon_orbit_best", String(bestScore));
+          renderCoins();
+        }
+      });
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + name).classList.add("active");
+    }
+
+    function claimDaily() {
+      const today = new Date().toDateString();
+      if (localStorage.getItem("neon_orbit_daily") === today) {
+        document.getElementById("rewardStatus").textContent = "Already claimed today. Come back tomorrow!";
+        return;
+      }
+      localStorage.setItem("neon_orbit_daily", today);
+      addCoins(appConfig.dailyReward);
+      document.getElementById("rewardStatus").textContent = `+${appConfig.dailyReward} Coins added to your balance!`;
+    }
+
+    async function watchRewardedAd() {
+      const adBtn = document.getElementById("adBtn");
+      const statusEl = document.getElementById("rewardStatus");
+
+      if (!AdController) {
+        statusEl.textContent = "Sponsored video is not available right now.";
+        return;
+      }
+
+      adBtn.disabled = true;
+      statusEl.textContent = "Loading sponsored video...";
+
+      try {
+        await AdController.show();
+        addCoins(appConfig.adReward);
+        statusEl.textContent = `Thank you! +${appConfig.adReward} Coins rewarded.`;
+      } catch (err) {
+        statusEl.textContent = "Ad skipped or unavailable right now.";
+      } finally {
+        adBtn.disabled = false;
+      }
+    }
+
+    const canvas = document.getElementById("orbitCanvas");
+    const ctx = canvas.getContext("2d");
+    let running = false;
+    let angle = 0;
+    let innerRing = false;
+    let score = 0;
+    let obstacles = [];
+    let animId;
+
+    function switchOrbitDirection() {
+      if (!running) return;
+      innerRing = !innerRing;
+    }
+    canvas.addEventListener("click", switchOrbitDirection);
+
+    function startGame() {
+      running = true;
+      angle = 0;
+      innerRing = false;
+      score = 0;
+      obstacles = [];
+      document.getElementById("gameStatus").textContent = `Dodge red meteors! Every 5 pts = +${appConfig.gameReward} Coins.`;
+      cancelAnimationFrame(animId);
+      loop();
+    }
+
+    function spawnObstacle() {
+      if (Math.random() < 0.03) {
+        obstacles.push({
+          a: Math.random() * Math.PI * 2,
+          r: Math.random() > 0.5 ? 60 : 102,
+          life: 160
+        });
+      }
+    }
+
+    function loop() {
+      if (!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = "#a855f7";
+      ctx.fill();
+
+      [60, 102].forEach(r => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      angle += 0.045;
+      const playerR = innerRing ? 60 : 102;
+      const px = cx + Math.cos(angle) * playerR;
+      const py = cy + Math.sin(angle) * playerR;
+
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#00f0ff";
+      ctx.fill();
+
+      spawnObstacle();
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.life--;
+        const ox = cx + Math.cos(o.a) * o.r;
+        const oy = cy + Math.sin(o.a) * o.r;
+
+        ctx.beginPath();
+        ctx.arc(ox, oy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = o.life > 120 ? "rgba(244, 63, 94, 0.35)" : "#f43f5e";
+        ctx.fill();
+
+        if (o.life <= 120 && Math.hypot(px - ox, py - oy) < 15) {
+          running = false;
+          if (score > bestScore) bestScore = score;
+          const earned = Math.floor(score / 5) * appConfig.gameReward;
+          if (earned > 0) {
+            addCoins(earned);
+          } else {
+            syncUserData();
+          }
+          document.getElementById("gameStatus").textContent = `Game Over! Score: ${score} (+${earned} Coins)`;
+          return;
+        }
+
+        if (o.life <= 0) {
+          obstacles.splice(i, 1);
+          score++;
+        }
+      }
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText(`Score: ${score}`, 14, 24);
+
+      animId = requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
