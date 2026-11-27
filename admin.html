@@ -3,177 +3,308 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neon Orbit — Separate Admin Panel</title>
+  <title>Neon Orbit — Full Admin Control Panel</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    :root {
+      --bg: #060913;
+      --card: #0f172a;
+      --card-2: #162038;
+      --border: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body {
-      background: #070913;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 65%);
+      color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 16px;
     }
-    .admin-card {
-      width: 100%;
-      max-width: 420px;
-      background: #10162b;
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      border-radius: 16px;
-      padding: 20px;
+    .wrap { width: 100%; max-width: 520px; }
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.4);
     }
-    h1 { font-size: 19px; color: #00f0ff; margin-bottom: 4px; }
-    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15);
-      color: #22c55e;
-      margin-bottom: 14px;
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 19px; font-weight: 800; color: var(--cyan); }
+    .sub { font-size: 12px; color: var(--muted); }
+    .pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3);
     }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: #070b18;
-      color: #f8fafc;
-      font-size: 13px;
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat small { font-size: 10.5px; color: var(--muted); display: block; }
+    .stat strong { font-size: 16px; color: var(--text); margin-top: 2px; display: block; }
+    .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #080d1a; padding: 5px; border-radius: 13px; }
+    .nav button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer;
     }
-    button {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      background: linear-gradient(135deg, #00f0ff, #3b82f6);
-      color: #04060d;
+    .nav button.active { background: var(--cyan); color: #051018; }
+    .sec { display: none; }
+    .sec.active { display: block; }
+    .fg { margin-bottom: 11px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: #070c18; color: var(--text); font-size: 13px;
     }
-    .msg { margin-top: 10px; font-size: 12px; color: #00f0ff; text-align: center; min-height: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      font-weight: 800; font-size: 13.5px; cursor: pointer;
+      background: linear-gradient(135deg, var(--cyan), #3b82f6); color: #04101c;
+    }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: none; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .msg { margin-top: 10px; text-align: center; font-size: 12px; color: var(--green); min-height: 18px; }
+    .u-list { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow-y: auto; margin-top: 10px; }
+    .u-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .u-actions { display: flex; gap: 6px; }
   </style>
 </head>
 <body>
-  <div class="admin-card">
-    <h1>NEON ORBIT ADMIN</h1>
-    <p class="sub">Manage AdsGram Block ID & Reward Config</p>
-    <span class="badge" id="dbBadge">Firebase: Checking...</span>
+  <div class="wrap">
+    <div class="box">
+      <div class="head">
+        <div>
+          <h1>NEON ORBIT ADMIN</h1>
+          <div class="sub">neon-orbit-c8417-default-rtdb</div>
+        </div>
+        <span class="pill" id="dbBadge">Connecting...</span>
+      </div>
 
-    <div id="lockView">
-      <div class="form-group">
-        <label>Admin Access PIN</label>
-        <input type="password" id="pinInput" placeholder="Enter PIN (default: 1234)" />
+      <div id="loginBox">
+        <div class="fg">
+          <label>Admin PIN</label>
+          <input type="password" id="pinInput" placeholder="Enter PIN (default: 1234)" />
+        </div>
+        <button class="btn" onclick="unlock()">Unlock Admin Panel</button>
+        <div class="msg" id="loginMsg" style="color:var(--rose);"></div>
       </div>
-      <button onclick="loginAdmin()">Unlock</button>
-      <div class="msg" id="lockMsg"></div>
-    </div>
 
-    <div id="panelView" style="display:none;">
-      <div class="form-group">
-        <label>AdsGram Block ID</label>
-        <input type="text" id="blockIdInput" placeholder="Paste AdsGram Block ID" />
+      <div id="dashBox" style="display:none;">
+        <div class="stats">
+          <div class="stat"><small>TOTAL USERS</small><strong id="stUsers">0</strong></div>
+          <div class="stat"><small>TOTAL COINS</small><strong id="stCoins">0</strong></div>
+          <div class="stat"><small>ACTIVE BLOCK</small><strong id="stBlock">62272</strong></div>
+        </div>
+
+        <div class="nav">
+          <button class="active" onclick="openSec('ads', this)">Ads & Game</button>
+          <button onclick="openSec('users', this)">Users</button>
+          <button onclick="openSec('security', this)">Security</button>
+        </div>
+
+        <div id="sec-ads" class="sec active">
+          <div class="fg">
+            <label>AdsGram Block ID</label>
+            <input type="text" id="inBlock" value="62272" placeholder="62272" />
+          </div>
+          <div class="grid-2">
+            <div class="fg">
+              <label>Rewarded Ad Coins</label>
+              <input type="number" id="inAdCoins" value="50" min="1" />
+            </div>
+            <div class="fg">
+              <label>Daily Check-In Coins</label>
+              <input type="number" id="inDailyCoins" value="25" min="1" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="fg">
+              <label>Coins per 5 Score Pts</label>
+              <input type="number" id="inGameCoins" value="5" min="0" />
+            </div>
+            <div class="fg">
+              <label>Game Difficulty</label>
+              <select id="inDiff">
+                <option value="easy">Easy (Recommended)</option>
+                <option value="normal">Normal</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Rewarded Ads Status</label>
+            <select id="inAdsOn">
+              <option value="true">Enabled (Show Watch Ad Button)</option>
+              <option value="false">Disabled (Hide Watch Ad Button)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Top Announcement Banner (Optional)</label>
+            <input type="text" id="inNotice" placeholder="e.g. Welcome to Neon Orbit!" />
+          </div>
+          <button class="btn" onclick="saveSettings()">Save All Settings</button>
+          <div class="msg" id="saveMsg"></div>
+        </div>
+
+        <div id="sec-users" class="sec">
+          <input type="text" id="userSearch" placeholder="Search player by name or ID..." oninput="renderUsers()" />
+          <div class="u-list" id="usersList">
+            <div class="sub">Loading users...</div>
+          </div>
+        </div>
+
+        <div id="sec-security" class="sec">
+          <div class="fg">
+            <label>Change Admin PIN</label>
+            <input type="password" id="newPinInput" placeholder="Enter new 4-8 digit PIN" />
+          </div>
+          <button class="btn" onclick="updatePin()">Update Admin PIN</button>
+          <div class="msg" id="pinMsg"></div>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Rewarded Ad Coins</label>
-        <input type="number" id="adRewardInput" min="1" value="50" />
-      </div>
-      <div class="form-group">
-        <label>Daily Check-In Coins</label>
-        <input type="number" id="dailyRewardInput" min="1" value="25" />
-      </div>
-      <div class="form-group">
-        <label>Coins Per 5 Game Points</label>
-        <input type="number" id="gameRewardInput" min="0" value="5" />
-      </div>
-      <button onclick="saveConfig()">Save Config to Firebase</button>
-      <div class="msg" id="saveMsg"></div>
     </div>
   </div>
 
   <script>
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      databaseURL: "https://neon-orbit-c8417-default-rtdb.firebaseio.com"
     };
 
-    const ADMIN_PIN = "1234";
     let db = null;
-    let dbConnected = false;
-
+    let hasDb = false;
     try {
-      if (firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("YOUR_PROJECT_ID")) {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        dbConnected = true;
-      }
-    } catch (e) {
-      console.error(e);
-    }
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      hasDb = true;
+    } catch (e) { console.error(e); }
 
-    document.getElementById("dbBadge").textContent = dbConnected
-      ? "Firebase Realtime DB: Connected"
-      : "Firebase Realtime DB: Local Only (Add config)";
+    document.getElementById("dbBadge").textContent = hasDb ? "Firebase Connected" : "Offline";
+    let currentPin = "1234";
+    let allUsers = [];
 
-    function loginAdmin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin !== ADMIN_PIN) {
-        document.getElementById("lockMsg").textContent = "Wrong PIN!";
+    function unlock() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val !== currentPin) {
+        document.getElementById("loginMsg").textContent = "Invalid PIN!";
         return;
       }
-      document.getElementById("lockView").style.display = "none";
-      document.getElementById("panelView").style.display = "block";
-      loadConfig();
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("dashBox").style.display = "block";
+      initAdminData();
     }
 
-    function loadConfig() {
-      if (dbConnected && db) {
-        db.ref("neonOrbit/config").once("value").then((snap) => {
-          const cfg = snap.val() || {};
-          document.getElementById("blockIdInput").value = cfg.adsgramBlockId || localStorage.getItem("neon_adsgram_block") || "";
-          document.getElementById("adRewardInput").value = cfg.adReward ?? 50;
-          document.getElementById("dailyRewardInput").value = cfg.dailyReward ?? 25;
-          document.getElementById("gameRewardInput").value = cfg.gameReward ?? 5;
-        });
-      } else {
-        document.getElementById("blockIdInput").value = localStorage.getItem("neon_adsgram_block") || "";
-      }
+    function openSec(name, btn) {
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".sec").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("sec-" + name).classList.add("active");
     }
 
-    async function saveConfig() {
-      const cfg = {
-        adsgramBlockId: document.getElementById("blockIdInput").value.trim(),
-        adReward: Math.max(1, parseInt(document.getElementById("adRewardInput").value || "50", 10)),
-        dailyReward: Math.max(1, parseInt(document.getElementById("dailyRewardInput").value || "25", 10)),
-        gameReward: Math.max(0, parseInt(document.getElementById("gameRewardInput").value || "5", 10)),
+    function initAdminData() {
+      if (!hasDb || !db) return;
+
+      db.ref("config").on("value", (snap) => {
+        const d = snap.val() || {};
+        const blk = d.adsgramBlockId || "62272";
+        document.getElementById("inBlock").value = blk;
+        document.getElementById("stBlock").textContent = blk;
+        document.getElementById("inAdCoins").value = d.adReward ?? 50;
+        document.getElementById("inDailyCoins").value = d.dailyReward ?? 25;
+        document.getElementById("inGameCoins").value = d.gameReward ?? 5;
+        document.getElementById("inDiff").value = d.difficulty || "easy";
+        document.getElementById("inAdsOn").value = String(d.adsEnabled !== false);
+        document.getElementById("inNotice").value = d.announcement || "";
+        if (d.adminPin) currentPin = String(d.adminPin);
+      });
+
+      db.ref("users").on("value", (snap) => {
+        const obj = snap.val() || {};
+        allUsers = Object.entries(obj).map(([id, v]) => ({
+          id,
+          name: v?.name || "Player",
+          coins: Number(v?.coins || 0),
+          bestScore: Number(v?.bestScore || 0)
+        }));
+        allUsers.sort((a, b) => b.coins - a.coins);
+        document.getElementById("stUsers").textContent = allUsers.length;
+        const totalC = allUsers.reduce((sum, u) => sum + u.coins, 0);
+        document.getElementById("stCoins").textContent = totalC;
+        renderUsers();
+      });
+    }
+
+    async function saveSettings() {
+      const payload = {
+        adsgramBlockId: document.getElementById("inBlock").value.trim() || "62272",
+        adReward: Math.max(1, Number(document.getElementById("inAdCoins").value || 50)),
+        dailyReward: Math.max(1, Number(document.getElementById("inDailyCoins").value || 25)),
+        gameReward: Math.max(0, Number(document.getElementById("inGameCoins").value || 5)),
+        difficulty: document.getElementById("inDiff").value,
+        adsEnabled: document.getElementById("inAdsOn").value === "true",
+        announcement: document.getElementById("inNotice").value.trim(),
         updatedAt: Date.now()
       };
 
-      localStorage.setItem("neon_adsgram_block", cfg.adsgramBlockId);
-      const msgEl = document.getElementById("saveMsg");
+      document.getElementById("stBlock").textContent = payload.adsgramBlockId;
+      const msg = document.getElementById("saveMsg");
 
-      if (dbConnected && db) {
+      if (hasDb && db) {
         try {
-          await db.ref("neonOrbit/config").set(cfg);
-          msgEl.textContent = "Saved to Firebase! User app updated live.";
+          await db.ref("config").update(payload);
+          msg.textContent = "Saved to Firebase & live across app!";
         } catch (err) {
-          msgEl.textContent = "Firebase error: " + err.message;
+          msg.textContent = "Firebase error: " + err.message;
         }
-      } else {
-        msgEl.textContent = "Saved locally. Connect Firebase config for live sync.";
       }
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById("userSearch").value || "").toLowerCase();
+      const filtered = allUsers.filter(u => u.name.toLowerCase().includes(q) || u.id.toLowerCase().includes(q));
+      const list = document.getElementById("usersList");
+      if (!filtered.length) {
+        list.innerHTML = '<div class="sub">No matching users found.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(u => `
+        <div class="u-card">
+          <div>
+            <div style="font-size:13px;font-weight:700;">${u.name}</div>
+            <div class="sub">ID: ${u.id} • ⚡ ${u.coins} • Best: ${u.bestScore}</div>
+          </div>
+          <div class="u-actions">
+            <button class="btn-sm" style="background:var(--cyan);color:#04101c;" onclick="editUserCoins('${u.id}', ${u.coins})">+/- Coins</button>
+            <button class="btn-sm" style="background:var(--rose);color:#fff;" onclick="resetUser('${u.id}')">Reset</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function editUserCoins(id, oldCoins) {
+      if (!hasDb || !db) return;
+      const val = prompt("Enter new coin balance for user:", String(oldCoins));
+      if (val === null) return;
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      db.ref("users/" + id).update({ coins: num });
+    }
+
+    function resetUser(id) {
+      if (!hasDb || !db) return;
+      if (!confirm("Reset this user's coins & best score to 0?")) return;
+      db.ref("users/" + id).update({ coins: 0, bestScore: 0 });
+    }
+
+    function updatePin() {
+      const np = document.getElementById("newPinInput").value.trim();
+      if (np.length < 4) {
+        document.getElementById("pinMsg").textContent = "PIN must be at least 4 characters.";
+        return;
+      }
+      currentPin = np;
+      if (hasDb && db) {
+        db.ref("config").update({ adminPin: np });
+      }
+      document.getElementById("pinMsg").textContent = "Admin PIN updated!";
     }
   </script>
 </body>
