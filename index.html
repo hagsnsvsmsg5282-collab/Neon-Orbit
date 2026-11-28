@@ -200,6 +200,28 @@
       }
     }
 
+    .feed-loader {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .mini-spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(59, 130, 246, 0.22);
+      border-top-color: var(--accent);
+      animation: spinRing 0.8s linear infinite;
+    }
+
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -608,7 +630,12 @@
       <span>Videos</span>
       <span id="videoCount">0</span>
     </div>
-    <div class="grid" id="videoGrid"></div>
+    <div class="grid" id="videoGrid">
+      <div class="feed-loader">
+        <div class="mini-spinner"></div>
+        <span>Loading videos...</span>
+      </div>
+    </div>
   </div>
 
   <!-- TAB 2: FAVORITES -->
@@ -731,34 +758,8 @@
     let AdController = null;
     let categories = ["VIRAL", "Exposed", "Hot", "PREMIUM", "Exclusive", "New"];
 
-    const sampleVideos = [
-      {
-        id: "sample_1",
-        title: "Sample Viral Clip #1 — Add Real Videos from Admin",
-        category: "VIRAL",
-        channelName: "Viral World",
-        thumb: "https://picsum.photos/600/360?random=11",
-        views: 12500,
-        likes: 450,
-        adSteps: "default",
-        showNewTag: true,
-        link: "https://t.me/telegram"
-      },
-      {
-        id: "sample_2",
-        title: "Sample Exclusive Clip #2 — 3 Min Unlock Demo",
-        category: "PREMIUM",
-        channelName: "Viral World",
-        thumb: "https://picsum.photos/600/360?random=21",
-        views: 18400,
-        likes: 1600,
-        adSteps: "default",
-        showNewTag: false,
-        link: "https://t.me/telegram"
-      }
-    ];
-
-    let allVideos = [...sampleVideos];
+    let allVideos = [];
+    let isVideosLoaded = false;
     let currentCat = "All";
     let pendingShareVideo = null;
     let pendingShareUrl = "";
@@ -934,6 +935,21 @@
 
     function renderVideos() {
       pruneExpiredUnlocks();
+      const grid = document.getElementById("videoGrid");
+      const favGrid = document.getElementById("favGrid");
+
+      if (!isVideosLoaded) {
+        document.getElementById("videoCount").innerText = "...";
+        grid.innerHTML = `
+          <div class="feed-loader">
+            <div class="mini-spinner"></div>
+            <span>Loading videos...</span>
+          </div>`;
+        favGrid.innerHTML = `<p style="color:var(--sub);font-size:13px;">Loading favorites...</p>`;
+        updateStats();
+        return;
+      }
+
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const orderedVideos = sortNewestFirst(allVideos);
       const filtered = orderedVideos.filter(v => {
@@ -945,12 +961,10 @@
       });
 
       document.getElementById("videoCount").innerText = filtered.length;
-      const grid = document.getElementById("videoGrid");
       grid.innerHTML = filtered.length
         ? filtered.map(v => createCardHTML(v)).join("")
         : `<div class="card" style="padding:18px;text-align:center;color:var(--sub);">No videos found in "${currentCat}".</div>`;
 
-      const favGrid = document.getElementById("favGrid");
       const favItems = orderedVideos.filter(v => favs.includes(v.id));
       favGrid.innerHTML = favItems.length
         ? favItems.map(v => createCardHTML(v)).join("")
@@ -1262,6 +1276,8 @@
       updateStats();
 
       if (!FIREBASE_URL || FIREBASE_URL.includes("your-project-default-rtdb")) {
+        isVideosLoaded = true;
+        renderVideos();
         return;
       }
 
@@ -1302,10 +1318,16 @@
             allVideos = sortNewestFirst(
               Object.keys(data).map(k => ({ id: k, ...data[k] }))
             );
-            renderVideos();
+          } else {
+            allVideos = [];
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        allVideos = [];
+      } finally {
+        isVideosLoaded = true;
+        renderVideos();
+      }
 
       try {
         const cRes = await fetch(`${FIREBASE_URL}/channels.json`);
