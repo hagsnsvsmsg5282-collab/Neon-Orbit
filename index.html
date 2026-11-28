@@ -923,10 +923,20 @@
       }
     }
 
+    function sortNewestFirst(list) {
+      return [...list].sort((a, b) => {
+        const timeA = Number(a.createdAt || a.timestamp || a.created_at || 0);
+        const timeB = Number(b.createdAt || b.timestamp || b.created_at || 0);
+        if (timeA !== timeB) return timeB - timeA;
+        return String(b.id || "").localeCompare(String(a.id || ""));
+      });
+    }
+
     function renderVideos() {
       pruneExpiredUnlocks();
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const filtered = allVideos.filter(v => {
+      const orderedVideos = sortNewestFirst(allVideos);
+      const filtered = orderedVideos.filter(v => {
         const matchCat = currentCat === "All" || (v.category && String(v.category).toLowerCase() === currentCat.toLowerCase());
         const matchQ = !q ||
           (v.title && String(v.title).toLowerCase().includes(q)) ||
@@ -941,7 +951,7 @@
         : `<div class="card" style="padding:18px;text-align:center;color:var(--sub);">No videos found in "${currentCat}".</div>`;
 
       const favGrid = document.getElementById("favGrid");
-      const favItems = allVideos.filter(v => favs.includes(v.id));
+      const favItems = orderedVideos.filter(v => favs.includes(v.id));
       favGrid.innerHTML = favItems.length
         ? favItems.map(v => createCardHTML(v)).join("")
         : `<p style="color:var(--sub);font-size:13px;">No favorites yet.</p>`;
@@ -1289,7 +1299,9 @@
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
-            allVideos = Object.keys(data).map(k => ({ id: k, ...data[k] }));
+            allVideos = sortNewestFirst(
+              Object.keys(data).map(k => ({ id: k, ...data[k] }))
+            );
             renderVideos();
           }
         }
