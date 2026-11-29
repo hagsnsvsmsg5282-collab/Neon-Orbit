@@ -724,7 +724,7 @@
   </div>
 
   <script>
-    const FIREBASE_URL = "https://viral-world-mini-app-default-rtdb.firebaseio.com";
+    const FIREBASE_URL = "https://viral-world-3aed9-default-rtdb.firebaseio.com";
     const PRE_AD_SECONDS = 5;
     const POST_AD_SECONDS = 5;
     const UNLOCK_DURATION_MS = 3 * 60 * 1000;
@@ -759,7 +759,6 @@
     let categories = ["VIRAL", "Exposed", "Hot", "PREMIUM", "Exclusive", "New"];
 
     let allVideos = [];
-    let rawVideosMap = {};
     let isVideosLoaded = false;
     let currentCat = "All";
     let pendingShareVideo = null;
@@ -917,8 +916,7 @@
     function focusSharedVideoIfAny() {
       const sharedId = getSharedVideoIdFromUrl();
       if (!sharedId) return;
-      const cards = Array.from(document.querySelectorAll(".card[data-vid]"));
-      const targetCard = cards.find(el => el.getAttribute("data-vid") === String(sharedId));
+      const targetCard = document.querySelector(`.card[data-vid="${CSS.escape(sharedId)}"]`);
       if (targetCard) {
         document.querySelectorAll(".card.highlight").forEach(c => c.classList.remove("highlight"));
         targetCard.classList.add("highlight");
@@ -926,28 +924,11 @@
       }
     }
 
-    function getPostTimestamp(v) {
-      if (!v) return 0;
-      const raw = v.createdAt ?? v.created_at ?? v.timestamp ?? v.updatedAt ?? 0;
-      const num = Number(raw);
-      if (!Number.isNaN(num) && num > 0) return num;
-      const parsed = Date.parse(String(raw || ""));
-      return Number.isNaN(parsed) ? 0 : parsed;
-    }
-
-    function sortNewestFirst(list, sourceObj = {}) {
-      const keys = Object.keys(sourceObj || {});
+    function sortNewestFirst(list) {
       return [...list].sort((a, b) => {
-        const timeA = getPostTimestamp(a);
-        const timeB = getPostTimestamp(b);
+        const timeA = Number(a.createdAt || a.timestamp || a.created_at || 0);
+        const timeB = Number(b.createdAt || b.timestamp || b.created_at || 0);
         if (timeA !== timeB) return timeB - timeA;
-
-        // If timestamps are missing or tied, use Firebase insertion order (later key = newer)
-        const idxA = keys.indexOf(String(a.id || ""));
-        const idxB = keys.indexOf(String(b.id || ""));
-        if (idxA !== -1 && idxB !== -1 && idxA !== idxB) {
-          return idxB - idxA;
-        }
         return String(b.id || "").localeCompare(String(a.id || ""));
       });
     }
@@ -970,7 +951,7 @@
       }
 
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const orderedVideos = sortNewestFirst(allVideos, rawVideosMap);
+      const orderedVideos = sortNewestFirst(allVideos);
       const filtered = orderedVideos.filter(v => {
         const matchCat = currentCat === "All" || (v.category && String(v.category).toLowerCase() === currentCat.toLowerCase());
         const matchQ = !q ||
@@ -1333,29 +1314,15 @@
         const res = await fetch(`${FIREBASE_URL}/videos.json`);
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) {
-            const objMap = {};
-            const rawList = [];
-            data.forEach((item, idx) => {
-              if (item && typeof item === "object") {
-                const key = String(idx);
-                objMap[key] = item;
-                rawList.push({ id: key, ...item });
-              }
-            });
-            rawVideosMap = objMap;
-            allVideos = sortNewestFirst(rawList, rawVideosMap);
-          } else if (data && typeof data === "object") {
-            rawVideosMap = data;
-            const rawList = Object.keys(data).map(k => ({ id: k, ...data[k] }));
-            allVideos = sortNewestFirst(rawList, rawVideosMap);
+          if (data && typeof data === "object") {
+            allVideos = sortNewestFirst(
+              Object.keys(data).map(k => ({ id: k, ...data[k] }))
+            );
           } else {
-            rawVideosMap = {};
             allVideos = [];
           }
         }
       } catch (e) {
-        rawVideosMap = {};
         allVideos = [];
       } finally {
         isVideosLoaded = true;
