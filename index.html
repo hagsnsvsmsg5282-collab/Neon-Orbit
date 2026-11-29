@@ -724,7 +724,7 @@
   </div>
 
   <script>
-    const FIREBASE_URL = "https://viral-world-3aed9-default-rtdb.firebaseio.com";
+    const FIREBASE_URL = "https://viral-world-mini-app-default-rtdb.firebaseio.com";
     const PRE_AD_SECONDS = 5;
     const POST_AD_SECONDS = 5;
     const UNLOCK_DURATION_MS = 3 * 60 * 1000;
@@ -916,7 +916,8 @@
     function focusSharedVideoIfAny() {
       const sharedId = getSharedVideoIdFromUrl();
       if (!sharedId) return;
-      const targetCard = document.querySelector(`.card[data-vid="${CSS.escape(sharedId)}"]`);
+      const cards = Array.from(document.querySelectorAll(".card[data-vid]"));
+      const targetCard = cards.find(el => el.getAttribute("data-vid") === String(sharedId));
       if (targetCard) {
         document.querySelectorAll(".card.highlight").forEach(c => c.classList.remove("highlight"));
         targetCard.classList.add("highlight");
@@ -924,11 +925,28 @@
       }
     }
 
-    function sortNewestFirst(list) {
+    function getPostTimestamp(v) {
+      if (!v) return 0;
+      const raw = v.createdAt ?? v.created_at ?? v.timestamp ?? v.updatedAt ?? 0;
+      const num = Number(raw);
+      if (!Number.isNaN(num) && num > 0) return num;
+      const parsed = Date.parse(String(raw || ""));
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function sortNewestFirst(list, sourceObj = {}) {
+      const keys = Object.keys(sourceObj || {});
       return [...list].sort((a, b) => {
-        const timeA = Number(a.createdAt || a.timestamp || a.created_at || 0);
-        const timeB = Number(b.createdAt || b.timestamp || b.created_at || 0);
+        const timeA = getPostTimestamp(a);
+        const timeB = getPostTimestamp(b);
         if (timeA !== timeB) return timeB - timeA;
+
+        // If timestamps are missing or tied, use Firebase insertion order (later key = newer)
+        const idxA = keys.indexOf(String(a.id || ""));
+        const idxB = keys.indexOf(String(b.id || ""));
+        if (idxA !== -1 && idxB !== -1 && idxA !== idxB) {
+          return idxB - idxA;
+        }
         return String(b.id || "").localeCompare(String(a.id || ""));
       });
     }
@@ -1315,9 +1333,8 @@
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
-            allVideos = sortNewestFirst(
-              Object.keys(data).map(k => ({ id: k, ...data[k] }))
-            );
+            const rawList = Object.keys(data).map(k => ({ id: k, ...data[k] }));
+            allVideos = sortNewestFirst(rawList, data);
           } else {
             allVideos = [];
           }
