@@ -759,6 +759,7 @@
     let categories = ["VIRAL", "Exposed", "Hot", "PREMIUM", "Exclusive", "New"];
 
     let allVideos = [];
+    let rawVideosMap = {};
     let isVideosLoaded = false;
     let currentCat = "All";
     let pendingShareVideo = null;
@@ -969,7 +970,7 @@
       }
 
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const orderedVideos = sortNewestFirst(allVideos);
+      const orderedVideos = sortNewestFirst(allVideos, rawVideosMap);
       const filtered = orderedVideos.filter(v => {
         const matchCat = currentCat === "All" || (v.category && String(v.category).toLowerCase() === currentCat.toLowerCase());
         const matchQ = !q ||
@@ -1332,14 +1333,29 @@
         const res = await fetch(`${FIREBASE_URL}/videos.json`);
         if (res.ok) {
           const data = await res.json();
-          if (data && typeof data === "object") {
+          if (Array.isArray(data)) {
+            const objMap = {};
+            const rawList = [];
+            data.forEach((item, idx) => {
+              if (item && typeof item === "object") {
+                const key = String(idx);
+                objMap[key] = item;
+                rawList.push({ id: key, ...item });
+              }
+            });
+            rawVideosMap = objMap;
+            allVideos = sortNewestFirst(rawList, rawVideosMap);
+          } else if (data && typeof data === "object") {
+            rawVideosMap = data;
             const rawList = Object.keys(data).map(k => ({ id: k, ...data[k] }));
-            allVideos = sortNewestFirst(rawList, data);
+            allVideos = sortNewestFirst(rawList, rawVideosMap);
           } else {
+            rawVideosMap = {};
             allVideos = [];
           }
         }
       } catch (e) {
+        rawVideosMap = {};
         allVideos = [];
       } finally {
         isVideosLoaded = true;
