@@ -924,12 +924,55 @@
       }
     }
 
+    function parseTimestampValue(val) {
+      if (val === undefined || val === null || val === "") return 0;
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const str = String(val).trim();
+      if (!str) return 0;
+      if (/^-?\d+(\.\d+)?$/.test(str)) {
+        const num = Number(str);
+        return Number.isFinite(num) ? num : 0;
+      }
+      const parsedDate = Date.parse(str);
+      return Number.isFinite(parsedDate) ? parsedDate : 0;
+    }
+
+    function getPostTimestamp(item) {
+      if (!item || typeof item !== "object") return 0;
+      const candidates = [
+        item.createdAt,
+        item.timestamp,
+        item.created_at,
+        item.updatedAt,
+        item.date
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        const ts = parseTimestampValue(candidates[i]);
+        if (ts > 0) return ts;
+      }
+      return 0;
+    }
+
     function sortNewestFirst(list) {
       return [...list].sort((a, b) => {
-        const timeA = Number(a.createdAt || a.timestamp || a.created_at || 0);
-        const timeB = Number(b.createdAt || b.timestamp || b.created_at || 0);
+        const timeA = getPostTimestamp(a);
+        const timeB = getPostTimestamp(b);
         if (timeA !== timeB) return timeB - timeA;
-        return String(b.id || "").localeCompare(String(a.id || ""));
+
+        const idA = String(a && a.id !== undefined ? a.id : "");
+        const idB = String(b && b.id !== undefined ? b.id : "");
+        const numA = Number(idA);
+        const numB = Number(idB);
+        if (idA !== "" && idB !== "" && Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
+          return numB - numA;
+        }
+
+        const cmp = idB.localeCompare(idA, undefined, { numeric: true, sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+
+        const idxA = typeof a._rawIndex === "number" ? a._rawIndex : 0;
+        const idxB = typeof b._rawIndex === "number" ? b._rawIndex : 0;
+        return idxB - idxA;
       });
     }
 
@@ -1314,9 +1357,15 @@
         const res = await fetch(`${FIREBASE_URL}/videos.json`);
         if (res.ok) {
           const data = await res.json();
-          if (data && typeof data === "object") {
+          if (Array.isArray(data)) {
             allVideos = sortNewestFirst(
-              Object.keys(data).map(k => ({ id: k, ...data[k] }))
+              data
+                .map((item, idx) => item && typeof item === "object" ? { id: String(idx), ...item, _rawIndex: idx } : null)
+                .filter(Boolean)
+            );
+          } else if (data && typeof data === "object") {
+            allVideos = sortNewestFirst(
+              Object.keys(data).map((k, idx) => ({ id: k, ...data[k], _rawIndex: idx }))
             );
           } else {
             allVideos = [];
