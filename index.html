@@ -506,6 +506,8 @@
       margin-top: 10px;
       text-align: left;
       word-break: break-all;
+      white-space: pre-line;
+      line-height: 1.45;
     }
 
     /* Sections */
@@ -763,6 +765,7 @@
     let currentCat = "All";
     let pendingShareVideo = null;
     let pendingShareUrl = "";
+    let pendingShareText = "";
 
     let activeVideo = null;
     let activeStepsCount = 3;
@@ -1274,14 +1277,36 @@
       return `${cleanBase}?video=${encodeURIComponent(videoId)}`;
     }
 
+    function buildFormattedShareText(vid, shareUrl) {
+      const title = (vid && vid.title ? String(vid.title) : "Untitled Video").trim();
+      return `🔥 ${title} 🔥\n\n👉 Watch here: ${shareUrl}`;
+    }
+
+    function copyTextToClipboard(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
     function openPostShare(videoId) {
       const vid = allVideos.find(v => String(v.id) === String(videoId));
       if (!vid) return;
       pendingShareVideo = vid;
       pendingShareUrl = buildPostShareLink(vid.id);
+      pendingShareText = buildFormattedShareText(vid, pendingShareUrl);
 
       document.getElementById("sharePostTitle").innerText = vid.title || "Video Post";
-      document.getElementById("shareLinkText").innerText = pendingShareUrl;
+      document.getElementById("shareLinkText").innerText = pendingShareText;
       document.getElementById("shareModal").classList.add("show");
     }
 
@@ -1290,20 +1315,20 @@
     }
 
     function copyPostShareLink() {
-      if (!pendingShareUrl) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(pendingShareUrl).catch(() => {});
-      }
+      if (!pendingShareText) return;
+      copyTextToClipboard(pendingShareText);
       if (tg && typeof tg.showAlert === "function") {
-        tg.showAlert("Share link copied!");
+        tg.showAlert("Title & Watch link copied!");
       } else {
-        alert("Share link copied:\n" + pendingShareUrl);
+        alert("Copied:\n\n" + pendingShareText);
       }
     }
 
     function sendPostToTelegram() {
       if (!pendingShareUrl) return;
-      const titleText = pendingShareVideo && pendingShareVideo.title ? pendingShareVideo.title : "Check out this video!";
+      const titleText = pendingShareVideo && pendingShareVideo.title
+        ? `🔥 ${pendingShareVideo.title} 🔥\n👉 Watch here:`
+        : "🔥 Watch here:";
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(pendingShareUrl)}&text=${encodeURIComponent(titleText)}`;
       if (tg && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(shareUrl);
@@ -1458,9 +1483,7 @@
 
     function copyRefLink() {
       const link = getShareLink();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).catch(() => {});
-      }
+      copyTextToClipboard(link);
       if (tg && typeof tg.showAlert === "function") {
         tg.showAlert("Referral link copied!");
       } else {
