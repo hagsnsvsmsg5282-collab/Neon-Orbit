@@ -727,6 +727,7 @@
 
   <script>
     const FIREBASE_URL = "https://viral-world-3aed9-default-rtdb.firebaseio.com";
+    const DEFAULT_BOT_USERNAME = "NeonOrbitgameBot";
     const PRE_AD_SECONDS = 5;
     const POST_AD_SECONDS = 5;
     const UNLOCK_DURATION_MS = 3 * 60 * 1000;
@@ -753,7 +754,7 @@
       adsgramBlockId: "",
       appTitle: "Viral Video",
       appBadge: "PRO",
-      botUsername: "",
+      botUsername: DEFAULT_BOT_USERNAME,
       tutorialText: "1. Select any video from the Home feed.\n2. Wait 5s for ad load, watch ad, then click the next step button.\n3. Unlocked link stays active for 3 minutes, then expires automatically."
     };
 
@@ -1256,6 +1257,19 @@
       }
     }
 
+    function getCleanBotUsername() {
+      const raw = String(settings.botUsername || "").trim();
+      const cleaned = raw
+        .replace(/^https?:\/\/(t\.me|telegram\.me|telegram\.dog)\//i, "")
+        .replace(/^@/, "")
+        .split(/[/?#\s]/)[0]
+        .replace(/[^A-Za-z0-9_]/g, "");
+      if (!cleaned || cleaned.toLowerCase() === "yourbotusername") {
+        return DEFAULT_BOT_USERNAME;
+      }
+      return cleaned;
+    }
+
     function encodeStartParam(rawId) {
       return String(rawId || "")
         .replace(/-/g, "_M_")
@@ -1267,14 +1281,9 @@
     }
 
     function buildPostShareLink(videoId) {
-      const bot = (settings.botUsername || "").trim().replace(/^@/, "");
-      if (bot) {
-        const safeParam = encodeStartParam("video_" + videoId);
-        return `https://t.me/${bot}?startapp=${safeParam}`;
-      }
-      const base = window.location.origin + window.location.pathname;
-      const cleanBase = base.replace(/\/+$/, "");
-      return `${cleanBase}?video=${encodeURIComponent(videoId)}`;
+      const bot = getCleanBotUsername();
+      const safeParam = encodeStartParam("video_" + videoId);
+      return `https://t.me/${bot}?startapp=${safeParam}`;
     }
 
     function buildFormattedShareText(vid, shareUrl) {
@@ -1357,6 +1366,7 @@
             settings = {
               ...settings,
               ...sData,
+              botUsername: sData.botUsername || settings.botUsername || DEFAULT_BOT_USERNAME,
               adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
               adSteps: parseInt(sData.adSteps, 10) || 3
             };
@@ -1477,7 +1487,7 @@
     }
 
     function getShareLink() {
-      const bot = settings.botUsername || "YourBotUsername";
+      const bot = getCleanBotUsername();
       return `https://t.me/${bot}?startapp=${user.id}`;
     }
 
