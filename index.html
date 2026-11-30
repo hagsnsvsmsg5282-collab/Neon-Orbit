@@ -728,6 +728,7 @@
   <script>
     const FIREBASE_URL = "https://viral-world-3aed9-default-rtdb.firebaseio.com";
     const DEFAULT_BOT_USERNAME = "NeonOrbitgameBot";
+    const MINI_APP_URL = "https://hagsnsvsmsg5282-collab.github.io/Neon-Orbit/";
     const PRE_AD_SECONDS = 5;
     const POST_AD_SECONDS = 5;
     const UNLOCK_DURATION_MS = 3 * 60 * 1000;
@@ -755,6 +756,7 @@
       appTitle: "Viral Video",
       appBadge: "PRO",
       botUsername: DEFAULT_BOT_USERNAME,
+      miniAppUrl: MINI_APP_URL,
       tutorialText: "1. Select any video from the Home feed.\n2. Wait 5s for ad load, watch ad, then click the next step button.\n3. Unlocked link stays active for 3 minutes, then expires automatically."
     };
 
@@ -1258,16 +1260,24 @@
     }
 
     function getCleanBotUsername() {
-      const raw = String(settings.botUsername || "").trim();
+      const raw = String((settings && settings.botUsername) || DEFAULT_BOT_USERNAME).trim();
       const cleaned = raw
         .replace(/^https?:\/\/(t\.me|telegram\.me|telegram\.dog)\//i, "")
         .replace(/^@/, "")
         .split(/[/?#\s]/)[0]
         .replace(/[^A-Za-z0-9_]/g, "");
-      if (!cleaned || cleaned.toLowerCase() === "yourbotusername") {
+      if (!cleaned || cleaned.toLowerCase() === "yourbotusername" || cleaned.toLowerCase() === "playforearnofficialbot") {
         return DEFAULT_BOT_USERNAME;
       }
       return cleaned;
+    }
+
+    function getCleanMiniAppUrl() {
+      const raw = String((settings && settings.miniAppUrl) || MINI_APP_URL).trim();
+      if (!raw || !/^https?:\/\//i.test(raw)) {
+        return MINI_APP_URL;
+      }
+      return raw.replace(/\/+$/, "") + "/";
     }
 
     function encodeStartParam(rawId) {
@@ -1366,7 +1376,8 @@
             settings = {
               ...settings,
               ...sData,
-              botUsername: sData.botUsername || settings.botUsername || DEFAULT_BOT_USERNAME,
+              botUsername: DEFAULT_BOT_USERNAME,
+              miniAppUrl: MINI_APP_URL,
               adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
               adSteps: parseInt(sData.adSteps, 10) || 3
             };
