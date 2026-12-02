@@ -2,1533 +2,704 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MINI APP PRO</title>
-  <script>
-    if (window.location.search.indexOf('m=1') > -1 && !sessionStorage.getItem('m_fixed')) {
-      sessionStorage.setItem('m_fixed', '1');
-      var cleanUrl = window.location.href.replace(/([?&])m=1(&|$)/, '$1').replace(/[?&]$/, '');
-      window.location.replace(cleanUrl);
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Orbit — Cosmic Arcade Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #1a1d26;
-      --text: #ffffff;
-      --sub: #9ca3af;
-      --accent: #3b82f6;
-      --border: #2a2f3d;
+      --bg: #050811;
+      --surface: rgba(13, 20, 38, 0.88);
+      --card: rgba(22, 32, 60, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-    body.light {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --sub: #6b7280;
-      --accent: #2563eb;
-      --border: #e5e7eb;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-      width: 100%;
-      min-height: 100vh;
-      background: var(--bg);
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at 50% -15%, #1e1b4b 0%, #090d1c 45%, var(--bg) 100%);
       color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
       overflow-x: hidden;
     }
-    body {
-      padding-bottom: 80px;
-    }
-
-    /* Error Toast */
-    .error-toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #ef4444;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 400;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      white-space: nowrap;
-    }
-    .error-toast.show { display: block; }
-
-    /* Header */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      width: 100%;
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 15px;
-      border-bottom: 1px solid var(--border);
-    }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .badge {
-      background: linear-gradient(45deg, #3b82f6, #8b5cf6);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 18px;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    /* Drawer Menu */
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: -260px;
-      width: 250px;
-      height: 100%;
-      background: var(--card);
-      z-index: 100;
-      padding: 20px;
-      transition: left 0.25s ease;
-      border-right: 1px solid var(--border);
-    }
-    .drawer.open { left: 0; }
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 90;
-      display: none;
-    }
-    .overlay.show { display: block; }
-
-    /* Search Bar */
-    .search-box {
-      padding: 10px 15px;
-      display: none;
-      width: 100%;
-    }
-    .search-box.show { display: block; }
-    .search-box input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
+    .shell { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 10px; }
+    .topbar {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    /* Categories */
-    .cats {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 15px;
-      width: 100%;
-      scrollbar-width: none;
-    }
-    .cats::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      padding: 7px 14px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--sub);
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .cat-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .count-bar {
-      padding: 0 15px 10px;
-      font-size: 13px;
-      color: var(--sub);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Cards Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      padding: 0 15px;
-      width: 100%;
-    }
-    @media (min-width: 768px) {
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        max-width: 960px;
-        margin: 0 auto;
-      }
-      .cats, .count-bar, .search-box {
-        max-width: 960px;
-        margin-left: auto;
-        margin-right: auto;
-      }
-    }
-
-    .feed-loader {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px 18px;
-      text-align: center;
-      color: var(--sub);
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .mini-spinner {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 3px solid rgba(59, 130, 246, 0.22);
-      border-top-color: var(--accent);
-      animation: spinRing 0.8s linear infinite;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      width: 100%;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .card.highlight {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
-    }
-    .thumb-wrap {
-      position: relative;
-      width: 100%;
-      height: 190px;
-      background: #11131a;
-    }
-    .thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .cat-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 4px;
-    }
-    .new-tag {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: #ef4444;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 4px;
-      letter-spacing: 0.4px;
-    }
-    .card-body { padding: 12px; }
-    .channel-sub {
-      font-size: 11px;
-      color: #8b5cf6;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--sub);
-      margin-bottom: 10px;
-    }
-    .unl-timer {
-      color: #10b981;
-      font-weight: 700;
-    }
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .btn-watch {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-icon-action {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .btn-fav.saved {
-      color: #ef4444;
-      border-color: #ef4444;
-    }
-
-    /* Modal & Countdown Ad Animation */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 14, 0.85);
-      backdrop-filter: blur(4px);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal.show { display: flex; }
-    .modal-box {
-      background: #171528;
-      border: 1px solid #2e294d;
       border-radius: 18px;
-      padding: 24px 20px;
-      width: 100%;
-      max-width: 345px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-    body.light .modal-box {
-      background: var(--card);
-      border-color: var(--border);
-    }
-
-    .dots-row {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .dot-pill {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      transition: all 0.25s ease;
-    }
-    .dot-pill.active {
-      width: 22px;
-      background: #8b5cf6;
-    }
-    .dot-pill.done {
-      background: #10b981;
-    }
-
-    .ring-loader-wrap {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      margin: 8px auto 14px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .ring-spinner {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 4px solid rgba(139, 92, 246, 0.2);
-      border-top-color: #8b5cf6;
-      border-right-color: #3b82f6;
-      animation: spinRing 0.9s linear infinite;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .avatar-ring {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      padding: 2px; box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
     }
-    .ring-spinner.paused {
-      animation-play-state: paused;
-      border-top-color: #10b981;
-      border-right-color: #10b981;
+    .avatar-inner {
+      width: 100%; height: 100%; background: #070c1a; border-radius: 11px;
+      display: grid; place-items: center; font-weight: 900; font-size: 14px; color: var(--cyan);
     }
-    @keyframes spinRing {
-      to { transform: rotate(360deg); }
+    .app-name {
+      font-size: 16px; font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .ring-center {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
+    .user-tag { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .wallet-chip {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      padding: 7px 13px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px;
+      font-weight: 800; font-size: 13.5px; color: var(--gold);
     }
-    .countdown-num {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.1;
-    }
-    body.light .countdown-num {
-      color: var(--text);
-    }
-    .countdown-sub {
-      font-size: 9px;
-      color: var(--sub);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .ad-status-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .ad-status-sub {
-      font-size: 12px;
-      color: var(--sub);
-      margin-bottom: 14px;
-    }
-    .status-chip {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      background: rgba(139, 92, 246, 0.18);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      margin-bottom: 14px;
-    }
-    .helpful-banner {
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .next-step-btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 12px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
+    .notice-bar {
       display: none;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; color: #e2e8f0; text-align: center;
     }
-    .next-step-btn.show {
-      display: block;
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 5px;
     }
-
-    .step-badge {
-      background: rgba(59,130,246,0.15);
-      color: var(--accent);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-block;
-      margin-bottom: 10px;
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px 4px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .modal-btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #10b981;
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.2));
+      color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
     }
-    .share-link-box {
-      width: 100%;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 12px;
-      margin-top: 10px;
-      text-align: left;
-      word-break: break-all;
-      white-space: pre-line;
-      line-height: 1.45;
+    .panel {
+      display: none; background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 14px; animation: fadeUp 0.22s ease;
     }
-
-    /* Sections */
-    .section { display: none; padding: 15px; width: 100%; }
-    .section.active { display: block; }
-    .profile-card {
-      background: var(--card);
-      padding: 20px;
-      border-radius: 14px;
-      text-align: center;
-      border: 1px solid var(--border);
-      max-width: 500px;
-      margin: 0 auto;
+    .panel.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .avatar {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      font-weight: bold;
-      margin: 0 auto 10px;
+    .hud-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .hud-card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 8px 6px; text-align: center; }
+    .hud-card span { display: block; font-size: 10px; color: var(--muted); letter-spacing: 0.5px; }
+    .hud-card strong { display: block; font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .arena {
+      position: relative; width: 100%; height: 295px; border-radius: 16px; overflow: hidden;
+      background: radial-gradient(circle at center, #0c142c 0%, #040711 100%);
+      border: 1px solid rgba(34, 211, 238, 0.25); box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.7);
     }
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 16px 0;
+    canvas#orbitCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .overlay-badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(5, 8, 17, 0.7);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; color: var(--emerald); pointer-events: none;
     }
-    .stat-box {
-      background: var(--bg);
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      border: none; border-radius: 14px; padding: 12px 14px;
+      font-size: 13.5px; font-weight: 800; cursor: pointer; transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    .stat-num { font-size: 18px; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 11px; color: var(--sub); }
-    .action-list button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-play { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04101c; }
+    .btn-switch { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #ffffff; }
+    .status-line { margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted); min-height: 18px; }
+    .reward-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;
     }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      background: var(--card);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0;
-      border-top: 1px solid var(--border);
-      z-index: 50;
+    .reward-meta { display: flex; align-items: center; gap: 11px; }
+    .reward-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 18px; background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.25); flex-shrink: 0;
     }
-    .nav-item {
-      background: transparent;
-      border: none;
-      color: var(--sub);
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      flex: 1;
+    .reward-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .reward-card p { font-size: 12px; color: var(--muted); }
+    .reward-card .btn { padding: 10px 14px; flex-shrink: 0; font-size: 12.5px; }
+    .sdk-pill {
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 11px; font-size: 11.5px; color: var(--emerald); margin-bottom: 10px; text-align: center;
     }
-    .nav-item.active { color: var(--accent); font-weight: 700; }
-    .nav-icon { font-size: 18px; }
+    .lb-banner {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.26); border-radius: 15px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .lb-banner small { font-size: 11px; color: var(--muted); display: block; }
+    .lb-banner strong { font-size: 22px; font-weight: 900; color: var(--cyan); }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .podium-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .podium-card.rank-1 { border-color: rgba(251, 191, 36, 0.5); background: linear-gradient(180deg, rgba(251, 191, 36, 0.14), var(--card)); }
+    .medal { font-size: 18px; margin-bottom: 4px; }
+    .p-name { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-coins { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 3px; }
+    .lb-list { display: flex; flex-direction: column; gap: 7px; max-height: 230px; overflow-y: auto; }
+    .lb-row {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+    }
+    .lb-row.me { border-color: rgba(34, 211, 238, 0.45); }
+    .rules-content { font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+    .rules-content h3 { color: var(--text); font-size: 13.5px; margin: 10px 0 4px; }
+    .rules-content h3:first-child { margin-top: 0; }
+    .rules-content a { color: var(--cyan); text-decoration: none; }
   </style>
 </head>
 <body>
-
-  <!-- Error Toast -->
-  <div class="error-toast" id="errorToast">Ad failed. Please try again.</div>
-
-  <!-- Drawer -->
-  <div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
-  <div class="drawer" id="drawer">
-    <h3 style="margin-bottom:15px;" id="drawerTitle">MINI APP PRO</h3>
-    <button onclick="toggleTheme()" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;">
-      🌓 Switch Dark / Light Theme
-    </button>
-    <p style="margin-top:20px;font-size:12px;color:var(--sub);">Version 2.9 • Firebase Connected</p>
-  </div>
-
-  <!-- Header -->
-  <div class="header">
-    <div class="header-left">
-      <button class="icon-btn" onclick="toggleDrawer()">☰</button>
-      <span style="font-weight:800;font-size:15px;" id="headerTitle">Viral Video</span>
-      <span class="badge" id="headerBadge">PRO</span>
-    </div>
-    <div style="display:flex;gap:10px;">
-      <button class="icon-btn" onclick="toggleSearch()">🔍</button>
-      <button class="icon-btn" onclick="switchTab('profile')">👤</button>
-    </div>
-  </div>
-
-  <!-- Search -->
-  <div class="search-box" id="searchBox">
-    <input type="text" id="searchInput" placeholder="Search videos..." oninput="renderVideos()" />
-  </div>
-
-  <!-- TAB 1: HOME -->
-  <div class="section active" id="tab-home" style="padding:0;">
-    <div class="cats" id="catList"></div>
-    <div class="count-bar">
-      <span>Videos</span>
-      <span id="videoCount">0</span>
-    </div>
-    <div class="grid" id="videoGrid">
-      <div class="feed-loader">
-        <div class="mini-spinner"></div>
-        <span>Loading videos...</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 2: FAVORITES -->
-  <div class="section" id="tab-favorites">
-    <h3 style="margin-bottom:12px;">❤️ Saved Favorites</h3>
-    <div class="grid" id="favGrid" style="padding:0;"></div>
-  </div>
-
-  <!-- TAB 3: TUTORIAL -->
-  <div class="section" id="tab-tutorial">
-    <div class="profile-card">
-      <h3>📺 How to Unlock & Watch</h3>
-      <p id="tutorialContent" style="font-size:13px;color:var(--sub);margin:10px 0;white-space:pre-line;">
-        1. Select any video from the Home feed.
-        2. Wait 5s for ad load, watch ad, then click the next step button.
-        3. Unlocked link stays active for 3 minutes, then expires automatically.
-      </p>
-    </div>
-  </div>
-
-  <!-- TAB 4: CHANNELS -->
-  <div class="section" id="tab-channels">
-    <h3 style="margin-bottom:12px;">📢 Official Channels</h3>
-    <div id="channelList"></div>
-  </div>
-
-  <!-- TAB 5: PROFILE -->
-  <div class="section" id="tab-profile">
-    <div class="profile-card">
-      <div class="avatar" id="uAvatar">U</div>
-      <h3 id="uName">Telegram User</h3>
-      <p id="uId" style="font-size:12px;color:var(--sub);">ID: 000000</p>
-      <div class="stats-row">
-        <div class="stat-box"><div class="stat-num" id="stFav">0</div><div class="stat-lbl">Favorites</div></div>
-        <div class="stat-box"><div class="stat-num" id="stUnl">0</div><div class="stat-lbl">Unlocked</div></div>
-        <div class="stat-box"><div class="stat-num" id="stWat">0</div><div class="stat-lbl">Watched</div></div>
-      </div>
-      <div class="action-list">
-        <button onclick="copyRefLink()">🔗 Copy My Link</button>
-        <button onclick="switchTab('tutorial')">🎬 View Tutorial</button>
-        <button onclick="shareApp()">📤 Share App</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5s Countdown & Manual Next Step Ad Modal -->
-  <div class="modal" id="unlockModal">
-    <div class="modal-box">
-      <div class="dots-row" id="stepDots"></div>
-      <div class="ring-loader-wrap">
-        <div class="ring-spinner" id="ringSpinner"></div>
-        <div class="ring-center">
-          <span class="countdown-num" id="countdownNum">5s</span>
-          <span class="countdown-sub" id="countdownLabel">WAIT</span>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="avatar-ring"><div class="avatar-inner">NO</div></div>
+        <div>
+          <div class="app-name">NEON ORBIT</div>
+          <div class="user-tag" id="userHandle">@player</div>
         </div>
       </div>
-      <div class="ad-status-title" id="adModalTitle">Loading Ad...</div>
-      <div class="ad-status-sub" id="adModalSub">Step 1 of 3 — অ্যাড লোড হচ্ছে</div>
-      <div class="status-chip" id="adChip">PREPARING</div>
-      <div class="helpful-banner">💡 এই বিজ্ঞাপনটি আপনার কাজে আসতে পারে</div>
-      <button class="next-step-btn" id="nextStepBtn" onclick="onManualNextStepClick()">▶ Start Step 2</button>
-      <button onclick="cancelUnlockFlow()" style="margin-top:14px;background:none;border:none;color:var(--sub);font-size:12px;cursor:pointer;">Cancel</button>
-    </div>
-  </div>
+      <div class="wallet-chip">⚡ <span id="walletCoins">0</span></div>
+    </header>
 
-  <!-- Single Post Share Modal -->
-  <div class="modal" id="shareModal">
-    <div class="modal-box">
-      <span class="step-badge">🔗 Share Post</span>
-      <h3 id="sharePostTitle" style="margin-bottom:6px;font-size:15px;">Post Title</h3>
-      <p style="font-size:12px;color:var(--sub);">লিংক কপি করুন অথবা সরাসরি Telegram-এ পাঠান:</p>
-      <div class="share-link-box" id="shareLinkText"></div>
-      <button class="modal-btn" style="background:var(--accent);" onclick="copyPostShareLink()">📋 Copy Share Link</button>
-      <button class="modal-btn" style="background:#10b981;margin-top:8px;" onclick="sendPostToTelegram()">✈️ Share on Telegram</button>
-      <button onclick="closeShareModal()" style="margin-top:12px;background:none;border:none;color:var(--sub);font-size:12px;cursor:pointer;">Close</button>
-    </div>
-  </div>
+    <div class="notice-bar" id="noticeBar"></div>
 
-  <!-- Bottom Navigation -->
-  <div class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>Home</button>
-    <button class="nav-item" onclick="switchTab('favorites', this)"><span class="nav-icon">❤️</span>Favorites</button>
-    <button class="nav-item" onclick="switchTab('tutorial', this)"><span class="nav-icon">🎬</span>Tutorial</button>
-    <button class="nav-item" onclick="switchTab('channels', this)"><span class="nav-icon">📢</span>Channels</button>
-    <button class="nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span>Profile</button>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('game', this)">Play</button>
+      <button class="tab-btn" onclick="switchTab('rewards', this)">Rewards</button>
+      <button class="tab-btn" onclick="switchTab('lb', this)">Rank (<span id="navTotal">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('rules', this)">Rules</button>
+    </nav>
+
+    <section id="panel-game" class="panel active">
+      <div class="hud-grid">
+        <div class="hud-card"><span>SCORE</span><strong id="hudScore">0</strong></div>
+        <div class="hud-card"><span>BEST</span><strong id="hudBest">0</strong></div>
+        <div class="hud-card"><span>BONUS</span><strong id="hudBonus">+5/5pt</strong></div>
+      </div>
+      <div class="arena" id="arenaBox">
+        <div class="overlay-badge" id="modeBadge">MODE: EASY</div>
+        <canvas id="orbitCanvas"></canvas>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-play" id="startBtn" onclick="startGame()">Start Orbit</button>
+        <button class="btn btn-switch" onclick="toggleRing()">Switch Ring</button>
+      </div>
+      <div class="status-line" id="gameStatus">Tap arena or "Switch Ring" to dodge cosmic meteors.</div>
+    </section>
+
+    <section id="panel-rewards" class="panel">
+      <div class="sdk-pill" id="sdkStatus">AdsGram Block: 62272 • Checking SDK...</div>
+
+      <div class="reward-card">
+        <div class="reward-meta">
+          <div class="reward-icon">🎁</div>
+          <div>
+            <h3>Daily Check-In</h3>
+            <p id="dailyDesc">Claim +25 Coins once every 24 hours.</p>
+          </div>
+        </div>
+        <button class="btn btn-play" onclick="claimDaily()">Claim</button>
+      </div>
+
+      <div class="reward-card" id="adTaskCard">
+        <div class="reward-meta">
+          <div class="reward-icon" style="background:rgba(168,85,247,0.14);border-color:rgba(168,85,247,0.3);">🎬</div>
+          <div>
+            <h3>Sponsored Video</h3>
+            <p id="adDesc">Watch a short video to earn +50 Coins.</p>
+          </div>
+        </div>
+        <button class="btn btn-switch" id="watchAdBtn" onclick="watchAd()">Watch Ad</button>
+      </div>
+      <div class="status-line" id="rewardStatus">Ads are 100% optional and user-initiated.</div>
+    </section>
+
+    <section id="panel-lb" class="panel">
+      <div class="lb-banner">
+        <div>
+          <small>TOTAL PLAYERS JOINED</small>
+          <strong id="totalPlayers">0</strong>
+        </div>
+        <div style="text-align:right;">
+          <small>SEASON RANKING</small>
+          <span style="font-size:12.5px;font-weight:700;color:var(--emerald);">Live Hall of Fame</span>
+        </div>
+      </div>
+      <div class="podium" id="podiumWrap"></div>
+      <div class="lb-list" id="lbList">
+        <div class="lb-row"><span style="color:var(--muted);">Loading live players...</span></div>
+      </div>
+    </section>
+
+    <section id="panel-rules" class="panel">
+      <div class="rules-content">
+        <h3>Gameplay & In-App Coins</h3>
+        <p>Neon Orbit is a skill-based arcade mini-game. Guide your energy orb between inner and outer rings to avoid incoming meteors and earn in-app Neon Coins.</p>
+        <h3>Ad & Fair Play Policy</h3>
+        <p>Sponsored video ads only play when you voluntarily tap "Watch Ad". Automated scripts, emulators, or artificial click activity are prohibited.</p>
+        <h3>Privacy Policy</h3>
+        <p>Only your basic Telegram display name, score, and coin balance are stored to maintain the leaderboard. Full policy: <a href="https://neonorbitpro.blogspot.com/p/privacy-policy-neon-orbit.html" target="_blank">Read Privacy Policy</a></p>
+      </div>
+    </section>
   </div>
 
   <script>
-    const FIREBASE_URL = "https://viral-world-3aed9-default-rtdb.firebaseio.com";
-    const DEFAULT_BOT_USERNAME = "NeonOrbitgameBot";
-    const MINI_APP_URL = "https://hagsnsvsmsg5282-collab.github.io/Neon-Orbit/";
-    const PRE_AD_SECONDS = 5;
-    const POST_AD_SECONDS = 5;
-    const UNLOCK_DURATION_MS = 3 * 60 * 1000;
-
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    try {
-      if (tg) {
-        tg.ready();
-        tg.expand();
-      }
-    } catch (e) {}
-
-    const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
-      ? tg.initDataUnsafe.user
-      : { id: 12345678, first_name: "Guest" };
-
-    document.getElementById("uName").innerText = user.first_name || "Guest";
-    document.getElementById("uId").innerText = "ID: " + user.id;
-    document.getElementById("uAvatar").innerText = (user.first_name || "G").charAt(0).toUpperCase();
-
-    let settings = {
-      adEnabled: true,
-      adSteps: 3,
-      adsgramBlockId: "",
-      appTitle: "Viral Video",
-      appBadge: "PRO",
-      botUsername: DEFAULT_BOT_USERNAME,
-      miniAppUrl: MINI_APP_URL,
-      tutorialText: "1. Select any video from the Home feed.\n2. Wait 5s for ad load, watch ad, then click the next step button.\n3. Unlocked link stays active for 3 minutes, then expires automatically."
+    const firebaseConfig = {
+      databaseURL: "https://neon-orbit-c8417-default-rtdb.firebaseio.com"
     };
 
+    const DEFAULT_BLOCK_ID = "62272";
+
+    let db = null;
+    let hasDb = false;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      hasDb = true;
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    const tg = window.Telegram?.WebApp;
+    let uid = localStorage.getItem("no_player_uid");
+    if (!uid) {
+      uid = "u_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("no_player_uid", uid);
+    }
+    let displayName = "Pilot_" + uid.slice(-4);
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe?.user;
+      if (u?.id) uid = String(u.id);
+      if (u?.first_name) {
+        displayName = u.username ? "@" + u.username : u.first_name;
+      }
+    }
+    document.getElementById("userHandle").textContent = displayName;
+
+    let cfg = {
+      adsgramBlockId: DEFAULT_BLOCK_ID,
+      adReward: 50,
+      dailyReward: 25,
+      gameReward: 5,
+      difficulty: "easy",
+      adsEnabled: true,
+      announcement: ""
+    };
+
+    let coins = 0;
+    let bestScore = 0;
     let AdController = null;
-    let categories = ["VIRAL", "Exposed", "Hot", "PREMIUM", "Exclusive", "New"];
 
-    let allVideos = [];
-    let isVideosLoaded = false;
-    let currentCat = "All";
-    let pendingShareVideo = null;
-    let pendingShareUrl = "";
-    let pendingShareText = "";
-
-    let activeVideo = null;
-    let activeStepsCount = 3;
-    let currentStep = 1;
-    let countdownInterval = null;
-    let flowCancelled = false;
-    let awaitingManualAction = false;
-
-    function formatStatNum(val) {
-      const n = Number(val);
-      if (Number.isNaN(n)) return String(val || "0");
-      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
-      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
-      return String(n);
-    }
-
-    function getStepsForVideo(video) {
-      if (!settings.adEnabled) return 0;
-      if (video && video.adSteps !== undefined && video.adSteps !== null && String(video.adSteps) !== "default") {
-        const parsed = parseInt(video.adSteps, 10);
-        if (!Number.isNaN(parsed) && parsed >= 0) return parsed;
-      }
-      return parseInt(settings.adSteps, 10) || 3;
-    }
-
-    function showErrorToast(msg = "Ad failed. Please try again.") {
-      const toast = document.getElementById("errorToast");
-      toast.innerText = msg;
-      toast.classList.add("show");
-      setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2500);
-    }
-
-    function safeStorageGet(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    function safeStorageSet(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {}
-    }
-
-    function loadUnlockedMap() {
-      const raw = safeStorageGet("unlocked_expiry", {});
-      if (Array.isArray(raw)) {
-        const now = Date.now();
-        const migrated = {};
-        raw.forEach(id => { migrated[id] = now + UNLOCK_DURATION_MS; });
-        safeStorageSet("unlocked_expiry", migrated);
-        return migrated;
-      }
-      return (raw && typeof raw === "object") ? raw : {};
-    }
-
-    let favs = safeStorageGet("favs", []);
-    let unlockedMap = loadUnlockedMap();
-    let watchedCount = parseInt(safeStorageGet("watched", 0), 10) || 0;
-
-    function pruneExpiredUnlocks() {
-      const now = Date.now();
-      let changed = false;
-      Object.keys(unlockedMap).forEach(id => {
-        if (!unlockedMap[id] || unlockedMap[id] <= now) {
-          delete unlockedMap[id];
-          changed = true;
-        }
-      });
-      if (changed) {
-        safeStorageSet("unlocked_expiry", unlockedMap);
-      }
-      return changed;
-    }
-
-    function getRemainingUnlockMs(id) {
-      const exp = unlockedMap[id];
-      if (!exp) return 0;
-      const rem = exp - Date.now();
-      return rem > 0 ? rem : 0;
-    }
-
-    function formatRemaining(ms) {
-      const totalSec = Math.ceil(ms / 1000);
-      const mins = Math.floor(totalSec / 60);
-      const secs = totalSec % 60;
-      return `${mins}m ${String(secs).padStart(2, "0")}s left`;
-    }
-
-    function isVideoUnlocked(video) {
-      if (!video) return false;
-      const stepsNeeded = getStepsForVideo(video);
-      if (stepsNeeded <= 0) return true;
-      return getRemainingUnlockMs(video.id) > 0;
-    }
-
-    function initAdController() {
-      try {
-        if (settings.adsgramBlockId && window.Adsgram && typeof window.Adsgram.init === "function") {
-          AdController = window.Adsgram.init({ blockId: String(settings.adsgramBlockId) });
-        } else {
+    function initAdsGram() {
+      const blockId = String(cfg.adsgramBlockId || DEFAULT_BLOCK_ID).trim();
+      const sdkEl = document.getElementById("sdkStatus");
+      if (window.Adsgram && blockId) {
+        try {
+          AdController = window.Adsgram.init({ blockId });
+          sdkEl.style.color = "#34d399";
+          sdkEl.textContent = `AdsGram Block: ${blockId} • SDK Ready`;
+        } catch (e) {
           AdController = null;
+          sdkEl.style.color = "#fb7185";
+          sdkEl.textContent = `AdsGram Block: ${blockId} • Init Error`;
         }
-      } catch (e) {
+      } else {
         AdController = null;
+        sdkEl.style.color = "#fbbf24";
+        sdkEl.textContent = `AdsGram Block: ${blockId || "Not Set"} • Loading SDK...`;
       }
     }
 
-    function applySettingsUI() {
-      document.getElementById("headerTitle").innerText = settings.appTitle || "Viral Video";
-      document.getElementById("headerBadge").innerText = settings.appBadge || "PRO";
-      document.getElementById("drawerTitle").innerText = `${settings.appTitle || "MINI APP"} ${settings.appBadge || "PRO"}`;
-      document.title = `${settings.appTitle || "MINI APP"} ${settings.appBadge || "PRO"}`;
-      document.getElementById("tutorialContent").innerText = settings.tutorialText || "";
-      initAdController();
-    }
+    function applyConfigUI() {
+      document.getElementById("dailyDesc").textContent = `Claim +${cfg.dailyReward} Coins once every 24 hours.`;
+      document.getElementById("adDesc").textContent = `Watch a short video to earn +${cfg.adReward} Coins.`;
+      document.getElementById("hudBonus").textContent = `+${cfg.gameReward}/5pt`;
+      document.getElementById("modeBadge").textContent = `MODE: ${(cfg.difficulty || "easy").toUpperCase()}`;
+      document.getElementById("adTaskCard").style.display = cfg.adsEnabled ? "flex" : "none";
 
-    function renderCategories() {
-      const catList = document.getElementById("catList");
-      const list = Array.isArray(categories) ? categories : Object.values(categories || {});
-      const allCats = ["All", ...list.filter(c => c && String(c).toLowerCase() !== "all")];
-      if (!allCats.includes(currentCat)) currentCat = "All";
-
-      catList.innerHTML = allCats.map(cat => {
-        const safeAttr = String(cat).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        return `<button class="cat-btn ${cat === currentCat ? "active" : ""}" onclick="setCat('${safeAttr}', this)">${cat}</button>`;
-      }).join("");
-    }
-
-    function getSharedVideoIdFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const queryVideo = params.get("video") || params.get("post") || params.get("tgWebAppStartParam");
-      if (queryVideo) {
-        return queryVideo.startsWith("video_")
-          ? decodeStartParam(queryVideo.replace(/^video_/, ""))
-          : queryVideo;
+      const noticeEl = document.getElementById("noticeBar");
+      if (cfg.announcement && cfg.announcement.trim()) {
+        noticeEl.style.display = "block";
+        noticeEl.textContent = cfg.announcement.trim();
+      } else {
+        noticeEl.style.display = "none";
       }
-
-      const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param ? tg.initDataUnsafe.start_param : "";
-      if (startParam.startsWith("video_")) {
-        return decodeStartParam(startParam.replace(/^video_/, ""));
-      }
-      return null;
+      initAdsGram();
     }
 
-    function focusSharedVideoIfAny() {
-      const sharedId = getSharedVideoIdFromUrl();
-      if (!sharedId) return;
-      const targetCard = document.querySelector(`.card[data-vid="${CSS.escape(sharedId)}"]`);
-      if (targetCard) {
-        document.querySelectorAll(".card.highlight").forEach(c => c.classList.remove("highlight"));
-        targetCard.classList.add("highlight");
-        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    function renderStats() {
+      document.getElementById("walletCoins").textContent = coins;
+      document.getElementById("hudBest").textContent = bestScore;
+    }
+
+    function syncUser() {
+      renderStats();
+      if (hasDb && db) {
+        db.ref("users/" + uid).update({
+          name: displayName,
+          coins: coins,
+          bestScore: bestScore,
+          updatedAt: Date.now()
+        });
       }
     }
 
-    function parseTimestampValue(val) {
-      if (val === undefined || val === null || val === "") return 0;
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      const str = String(val).trim();
-      if (!str) return 0;
-      if (/^-?\d+(\.\d+)?$/.test(str)) {
-        const num = Number(str);
-        return Number.isFinite(num) ? num : 0;
-      }
-      const parsedDate = Date.parse(str);
-      return Number.isFinite(parsedDate) ? parsedDate : 0;
+    function addCoins(amount) {
+      if (!amount || amount <= 0) return;
+      coins += amount;
+      syncUser();
     }
 
-    function getPostTimestamp(item) {
-      if (!item || typeof item !== "object") return 0;
-      const candidates = [
-        item.createdAt,
-        item.timestamp,
-        item.created_at,
-        item.updatedAt,
-        item.date
-      ];
-      for (let i = 0; i < candidates.length; i++) {
-        const ts = parseTimestampValue(candidates[i]);
-        if (ts > 0) return ts;
-      }
-      return 0;
-    }
+    applyConfigUI();
+    renderStats();
 
-    function sortNewestFirst(list) {
-      return [...list].sort((a, b) => {
-        const timeA = getPostTimestamp(a);
-        const timeB = getPostTimestamp(b);
-        if (timeA !== timeB) return timeB - timeA;
-
-        const idA = String(a && a.id !== undefined ? a.id : "");
-        const idB = String(b && b.id !== undefined ? b.id : "");
-        const numA = Number(idA);
-        const numB = Number(idB);
-        if (idA !== "" && idB !== "" && Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
-          return numB - numA;
-        }
-
-        const cmp = idB.localeCompare(idA, undefined, { numeric: true, sensitivity: "base" });
-        if (cmp !== 0) return cmp;
-
-        const idxA = typeof a._rawIndex === "number" ? a._rawIndex : 0;
-        const idxB = typeof b._rawIndex === "number" ? b._rawIndex : 0;
-        return idxB - idxA;
-      });
-    }
-
-    function renderVideos() {
-      pruneExpiredUnlocks();
-      const grid = document.getElementById("videoGrid");
-      const favGrid = document.getElementById("favGrid");
-
-      if (!isVideosLoaded) {
-        document.getElementById("videoCount").innerText = "...";
-        grid.innerHTML = `
-          <div class="feed-loader">
-            <div class="mini-spinner"></div>
-            <span>Loading videos...</span>
-          </div>`;
-        favGrid.innerHTML = `<p style="color:var(--sub);font-size:13px;">Loading favorites...</p>`;
-        updateStats();
-        return;
-      }
-
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const orderedVideos = sortNewestFirst(allVideos);
-      const filtered = orderedVideos.filter(v => {
-        const matchCat = currentCat === "All" || (v.category && String(v.category).toLowerCase() === currentCat.toLowerCase());
-        const matchQ = !q ||
-          (v.title && String(v.title).toLowerCase().includes(q)) ||
-          (v.channelName && String(v.channelName).toLowerCase().includes(q));
-        return matchCat && matchQ;
+    if (hasDb && db) {
+      db.ref("config").on("value", (snap) => {
+        const d = snap.val();
+        if (!d) return;
+        cfg.adsgramBlockId = d.adsgramBlockId ? String(d.adsgramBlockId) : DEFAULT_BLOCK_ID;
+        cfg.adReward = Number(d.adReward ?? 50);
+        cfg.dailyReward = Number(d.dailyReward ?? 25);
+        cfg.gameReward = Number(d.gameReward ?? 5);
+        cfg.difficulty = d.difficulty || "easy";
+        cfg.adsEnabled = d.adsEnabled !== false;
+        cfg.announcement = d.announcement || "";
+        applyConfigUI();
       });
 
-      document.getElementById("videoCount").innerText = filtered.length;
-      grid.innerHTML = filtered.length
-        ? filtered.map(v => createCardHTML(v)).join("")
-        : `<div class="card" style="padding:18px;text-align:center;color:var(--sub);">No videos found in "${currentCat}".</div>`;
-
-      const favItems = orderedVideos.filter(v => favs.includes(v.id));
-      favGrid.innerHTML = favItems.length
-        ? favItems.map(v => createCardHTML(v)).join("")
-        : `<p style="color:var(--sub);font-size:13px;">No favorites yet.</p>`;
-
-      updateStats();
-      focusSharedVideoIfAny();
-    }
-
-    function createCardHTML(v) {
-      const isFav = favs.includes(v.id);
-      const remMs = getRemainingUnlockMs(v.id);
-      const stepsNeeded = getStepsForVideo(v);
-      const isUnl = stepsNeeded <= 0 || remMs > 0;
-      const safeId = String(v.id).replace(/'/g, "\\'");
-
-      let statusLabel = "🔒 Locked";
-      if (stepsNeeded <= 0) {
-        statusLabel = "🔓 Unlocked";
-      } else if (remMs > 0) {
-        statusLabel = `🔓 <span class="unl-timer">${formatRemaining(remMs)}</span>`;
-      }
-
-      const newBadge = v.showNewTag ? `<span class="new-tag">NEW</span>` : "";
-      const chLabel = v.channelName ? `<div class="channel-sub">📺 ${v.channelName}</div>` : "";
-
-      return `
-        <div class="card" data-vid="${String(v.id).replace(/"/g, "&quot;")}">
-          <div class="thumb-wrap">
-            <img src="${v.thumb || ''}" alt="thumb" loading="lazy" onerror="this.src='https://picsum.photos/600/360?random=22'" />
-            <span class="cat-tag">${v.category || 'HOT'}</span>
-            ${newBadge}
-          </div>
-          <div class="card-body">
-            ${chLabel}
-            <div class="card-title">${v.title || 'Untitled Video'}</div>
-            <div class="card-meta">
-              <span>👁️ ${formatStatNum(v.views ?? 12500)} • ❤️ ${formatStatNum(v.likes ?? 450)}</span>
-              <span>${statusLabel}</span>
-            </div>
-            <div class="card-actions">
-              <button class="btn-watch" onclick="handleWatch('${safeId}')">${isUnl ? '▶️ Watch Now' : '🔓 Unlock Video'}</button>
-              <button class="btn-icon-action btn-fav ${isFav ? 'saved' : ''}" onclick="toggleFav('${safeId}')" title="Favorite">♥</button>
-              <button class="btn-icon-action" onclick="openPostShare('${safeId}')" title="Share Link">📤</button>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function renderStepDots(totalSteps, activeIdx, completedCount) {
-      const dotsWrap = document.getElementById("stepDots");
-      let html = "";
-      for (let i = 1; i <= totalSteps; i++) {
-        let cls = "dot-pill";
-        if (i <= completedCount) cls += " done";
-        else if (i === activeIdx) cls += " active";
-        html += `<span class="${cls}"></span>`;
-      }
-      dotsWrap.innerHTML = html;
-    }
-
-    function clearTimers() {
-      if (countdownInterval) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-      }
-    }
-
-    function runCountdown(seconds, onTick, onDone) {
-      clearTimers();
-      let remaining = seconds;
-      onTick(remaining);
-
-      countdownInterval = setInterval(() => {
-        if (flowCancelled) {
-          clearTimers();
-          return;
-        }
-        remaining -= 1;
-        if (remaining > 0) {
-          onTick(remaining);
+      const uRef = db.ref("users/" + uid);
+      uRef.once("value").then((snap) => {
+        if (snap.exists()) {
+          const val = snap.val();
+          coins = Number(val.coins || 0);
+          bestScore = Number(val.bestScore || 0);
+          renderStats();
+          uRef.update({ name: displayName, updatedAt: Date.now() });
         } else {
-          clearTimers();
-          onDone();
+          coins = 0;
+          bestScore = 0;
+          uRef.set({
+            name: displayName,
+            coins: 0,
+            bestScore: 0,
+            joinedAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          renderStats();
         }
-      }, 1000);
-    }
+      });
 
-    function cancelUnlockFlow() {
-      flowCancelled = true;
-      awaitingManualAction = false;
-      clearTimers();
-      document.getElementById("nextStepBtn").classList.remove("show");
-      document.getElementById("unlockModal").classList.remove("show");
-    }
+      db.ref("users").on("value", (snap) => {
+        const raw = snap.val() || {};
+        const players = Object.entries(raw).map(([id, info]) => ({
+          id,
+          name: info?.name || "Player",
+          coins: Number(info?.coins || 0),
+          bestScore: Number(info?.bestScore || 0)
+        }));
+        players.sort((a, b) => (b.coins - a.coins) || (b.bestScore - a.bestScore));
 
-    function handleWatch(id) {
-      activeVideo = allVideos.find(v => v.id === id);
-      if (!activeVideo) return;
+        document.getElementById("totalPlayers").textContent = players.length;
+        document.getElementById("navTotal").textContent = players.length;
 
-      if (isVideoUnlocked(activeVideo)) {
-        openTargetLink(activeVideo.link, true);
-        return;
-      }
-
-      activeStepsCount = getStepsForVideo(activeVideo);
-      flowCancelled = false;
-      awaitingManualAction = false;
-      currentStep = 1;
-      document.getElementById("nextStepBtn").classList.remove("show");
-      document.getElementById("unlockModal").classList.add("show");
-      startPreAdCountdown(currentStep);
-    }
-
-    function startPreAdCountdown(stepNum) {
-      const totalSteps = activeStepsCount || 1;
-      awaitingManualAction = false;
-      document.getElementById("nextStepBtn").classList.remove("show");
-      document.getElementById("ringSpinner").classList.remove("paused");
-      renderStepDots(totalSteps, stepNum, stepNum - 1);
-      document.getElementById("countdownLabel").innerText = "AD LOAD";
-      document.getElementById("adModalTitle").innerText = "Loading Ad...";
-      document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} — অ্যাড লোড হচ্ছে`;
-      document.getElementById("adChip").innerText = "PREPARING";
-
-      runCountdown(
-        PRE_AD_SECONDS,
-        (sec) => {
-          document.getElementById("countdownNum").innerText = `${sec}s`;
-          document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} — ${sec}s পর অ্যাড শুরু হবে`;
-        },
-        () => {
-          if (!flowCancelled) {
-            triggerAdForStep(stepNum);
+        const podiumWrap = document.getElementById("podiumWrap");
+        const medals = ["🥇", "🥈", "🥉"];
+        podiumWrap.innerHTML = [0, 1, 2].map(idx => {
+          const p = players[idx];
+          if (!p) {
+            return `<div class="podium-card"><div class="medal">${medals[idx]}</div><div class="p-name">—</div><div class="p-coins">0</div></div>`;
           }
-        }
-      );
-    }
+          return `
+            <div class="podium-card rank-${idx + 1}">
+              <div class="medal">${medals[idx]}</div>
+              <div class="p-name">${esc(p.name)}</div>
+              <div class="p-coins">⚡ ${p.coins}</div>
+            </div>
+          `;
+        }).join("");
 
-    function triggerAdForStep(stepNum) {
-      const totalSteps = activeStepsCount || 1;
-      document.getElementById("countdownNum").innerText = "AD";
-      document.getElementById("countdownLabel").innerText = "PLAYING";
-      document.getElementById("adModalTitle").innerText = `Ad ${stepNum} Playing...`;
-      document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} — Please watch the ad`;
-      document.getElementById("adChip").innerText = "AD PLAYING";
-
-      const proceedAfterAd = (adSucceeded) => {
-        if (flowCancelled) return;
-        if (!adSucceeded) {
-          showErrorToast("Ad failed. Please try again.");
-          cancelUnlockFlow();
+        const lbList = document.getElementById("lbList");
+        if (!players.length) {
+          lbList.innerHTML = '<div class="lb-row"><span style="color:var(--muted);">No players yet.</span></div>';
           return;
         }
-        startPostAdWaitBeforeButton(stepNum);
-      };
-
-      if (AdController && typeof AdController.show === "function") {
-        AdController.show()
-          .then(() => proceedAfterAd(true))
-          .catch(() => proceedAfterAd(false));
-      } else {
-        setTimeout(() => proceedAfterAd(true), 1200);
-      }
+        lbList.innerHTML = players.slice(0, 30).map((p, i) => `
+          <div class="lb-row ${p.id === uid ? 'me' : ''}">
+            <div><strong>#${i + 1}</strong> ${esc(p.name)}${p.id === uid ? ' <span style="color:var(--cyan);">(You)</span>' : ''}</div>
+            <div style="text-align:right;">
+              <div style="color:var(--gold);font-weight:800;">⚡ ${p.coins}</div>
+              <div style="font-size:10.5px;color:var(--muted);">Best: ${p.bestScore}</div>
+            </div>
+          </div>
+        `).join("");
+      });
     }
 
-    function startPostAdWaitBeforeButton(stepNum) {
-      const totalSteps = activeStepsCount || 1;
-      const isLastStep = stepNum >= totalSteps;
-      renderStepDots(totalSteps, isLastStep ? totalSteps : stepNum + 1, stepNum);
-      document.getElementById("countdownLabel").innerText = "WAIT";
-      document.getElementById("adModalTitle").innerText = "Ad Completed!";
-      document.getElementById("adChip").innerText = "STEP DONE";
-      document.getElementById("nextStepBtn").classList.remove("show");
-
-      runCountdown(
-        POST_AD_SECONDS,
-        (sec) => {
-          document.getElementById("countdownNum").innerText = `${sec}s`;
-          document.getElementById("adModalSub").innerText = isLastStep
-            ? `${sec}s পর আনলক বাটন আসবে...`
-            : `${sec}s পর Step ${stepNum + 1} এর বাটন আসবে...`;
-        },
-        () => {
-          if (flowCancelled) return;
-          awaitingManualAction = true;
-          document.getElementById("ringSpinner").classList.add("paused");
-          document.getElementById("countdownNum").innerText = "✓";
-          document.getElementById("countdownLabel").innerText = "READY";
-
-          const btn = document.getElementById("nextStepBtn");
-          if (stepNum < totalSteps) {
-            document.getElementById("adModalTitle").innerText = `Step ${stepNum} Complete!`;
-            document.getElementById("adModalSub").innerText = `Step ${stepNum + 1} শুরু করতে নিচের বাটনে প্রেস করুন`;
-            document.getElementById("adChip").innerText = "PRESS FOR NEXT STEP";
-            btn.innerText = `▶ Start Step ${stepNum + 1} of ${totalSteps}`;
-          } else {
-            document.getElementById("adModalTitle").innerText = "All Steps Completed!";
-            document.getElementById("adModalSub").innerText = "৩ মিনিটের জন্য লিংক আনলক করতে নিচের বাটনে প্রেস করুন";
-            document.getElementById("adChip").innerText = "READY TO UNLOCK";
-            btn.innerText = "🔓 Unlock & Watch Now (3m)";
-          }
-          btn.classList.add("show");
-        }
-      );
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
-    function onManualNextStepClick() {
-      if (!awaitingManualAction || flowCancelled || !activeVideo) return;
-      const totalSteps = activeStepsCount || 1;
-      awaitingManualAction = false;
-      document.getElementById("nextStepBtn").classList.remove("show");
-
-      if (currentStep < totalSteps) {
-        currentStep += 1;
-        startPreAdCountdown(currentStep);
-      } else {
-        markUnlockedForThreeMinutes(activeVideo.id);
-        document.getElementById("unlockModal").classList.remove("show");
-        openTargetLink(activeVideo.link, true);
-      }
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + name).classList.add("active");
+      if (name === "game") fitCanvas();
     }
 
-    function markUnlockedForThreeMinutes(id) {
-      unlockedMap[id] = Date.now() + UNLOCK_DURATION_MS;
-      safeStorageSet("unlocked_expiry", unlockedMap);
-      renderVideos();
-    }
-
-    function openTargetLink(url, countAsWatched = true) {
-      if (!url) return;
-      if (countAsWatched) {
-        watchedCount++;
-        safeStorageSet("watched", watchedCount);
-        updateStats();
-      }
-      if (tg && url.includes("t.me") && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(url);
-      } else if (tg && typeof tg.openLink === "function") {
-        tg.openLink(url);
-      } else {
-        window.open(url, "_blank");
-      }
-    }
-
-    function getCleanBotUsername() {
-      const raw = String((settings && settings.botUsername) || DEFAULT_BOT_USERNAME).trim();
-      const cleaned = raw
-        .replace(/^https?:\/\/(t\.me|telegram\.me|telegram\.dog)\//i, "")
-        .replace(/^@/, "")
-        .split(/[/?#\s]/)[0]
-        .replace(/[^A-Za-z0-9_]/g, "");
-      if (!cleaned || cleaned.toLowerCase() === "yourbotusername" || cleaned.toLowerCase() === "playforearnofficialbot") {
-        return DEFAULT_BOT_USERNAME;
-      }
-      return cleaned;
-    }
-
-    function getCleanMiniAppUrl() {
-      const raw = String((settings && settings.miniAppUrl) || MINI_APP_URL).trim();
-      if (!raw || !/^https?:\/\//i.test(raw)) {
-        return MINI_APP_URL;
-      }
-      return raw.replace(/\/+$/, "") + "/";
-    }
-
-    function encodeStartParam(rawId) {
-      return String(rawId || "")
-        .replace(/-/g, "_M_")
-        .replace(/[^A-Za-z0-9_]/g, "");
-    }
-
-    function decodeStartParam(param) {
-      return String(param || "").replace(/_M_/g, "-");
-    }
-
-    function buildPostShareLink(videoId) {
-      const bot = getCleanBotUsername();
-      const safeParam = encodeStartParam("video_" + videoId);
-      return `https://t.me/${bot}?startapp=${safeParam}`;
-    }
-
-    function buildFormattedShareText(vid, shareUrl) {
-      const title = (vid && vid.title ? String(vid.title) : "Untitled Video").trim();
-      return `🔥 ${title} 🔥\n\n👉 Watch here: ${shareUrl}`;
-    }
-
-    function copyTextToClipboard(text) {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(ta);
-      }
-    }
-
-    function openPostShare(videoId) {
-      const vid = allVideos.find(v => String(v.id) === String(videoId));
-      if (!vid) return;
-      pendingShareVideo = vid;
-      pendingShareUrl = buildPostShareLink(vid.id);
-      pendingShareText = buildFormattedShareText(vid, pendingShareUrl);
-
-      document.getElementById("sharePostTitle").innerText = vid.title || "Video Post";
-      document.getElementById("shareLinkText").innerText = pendingShareText;
-      document.getElementById("shareModal").classList.add("show");
-    }
-
-    function closeShareModal() {
-      document.getElementById("shareModal").classList.remove("show");
-    }
-
-    function copyPostShareLink() {
-      if (!pendingShareText) return;
-      copyTextToClipboard(pendingShareText);
-      if (tg && typeof tg.showAlert === "function") {
-        tg.showAlert("Title & Watch link copied!");
-      } else {
-        alert("Copied:\n\n" + pendingShareText);
-      }
-    }
-
-    function sendPostToTelegram() {
-      if (!pendingShareUrl) return;
-      const titleText = pendingShareVideo && pendingShareVideo.title
-        ? `🔥 ${pendingShareVideo.title} 🔥\n👉 Watch here:`
-        : "🔥 Watch here:";
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(pendingShareUrl)}&text=${encodeURIComponent(titleText)}`;
-      if (tg && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(shareUrl);
-      } else {
-        window.open(shareUrl, "_blank");
-      }
-    }
-
-    async function loadData() {
-      applySettingsUI();
-      renderCategories();
-      renderVideos();
-      updateStats();
-
-      if (!FIREBASE_URL || FIREBASE_URL.includes("your-project-default-rtdb")) {
-        isVideosLoaded = true;
-        renderVideos();
+    function claimDaily() {
+      const today = new Date().toISOString().slice(0, 10);
+      const key = "no_daily_claim_" + uid;
+      if (localStorage.getItem(key) === today) {
+        document.getElementById("rewardStatus").textContent = "Already claimed today. Come back tomorrow!";
         return;
       }
+      localStorage.setItem(key, today);
+      addCoins(cfg.dailyReward);
+      document.getElementById("rewardStatus").textContent = `Claimed +${cfg.dailyReward} Coins!`;
+    }
 
+    async function watchAd() {
+      const btn = document.getElementById("watchAdBtn");
+      const status = document.getElementById("rewardStatus");
+      if (!AdController) {
+        initAdsGram();
+      }
+      if (!AdController) {
+        status.textContent = "Sponsored video SDK is still loading. Please try again.";
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = "Loading sponsored video...";
       try {
-        const sRes = await fetch(`${FIREBASE_URL}/settings.json`);
-        if (sRes.ok) {
-          const sData = await sRes.json();
-          if (sData && typeof sData === "object") {
-            settings = {
-              ...settings,
-              ...sData,
-              botUsername: DEFAULT_BOT_USERNAME,
-              miniAppUrl: MINI_APP_URL,
-              adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
-              adSteps: parseInt(sData.adSteps, 10) || 3
-            };
-            applySettingsUI();
-          }
-        }
-      } catch (e) {}
-
-      try {
-        const catRes = await fetch(`${FIREBASE_URL}/categories.json`);
-        if (catRes.ok) {
-          const catData = await catRes.json();
-          if (Array.isArray(catData) && catData.length) {
-            categories = catData;
-          } else if (catData && typeof catData === "object") {
-            categories = Object.values(catData);
-          }
-          renderCategories();
-        }
-      } catch (e) {}
-
-      try {
-        const res = await fetch(`${FIREBASE_URL}/videos.json`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            allVideos = sortNewestFirst(
-              data
-                .map((item, idx) => item && typeof item === "object" ? { id: String(idx), ...item, _rawIndex: idx } : null)
-                .filter(Boolean)
-            );
-          } else if (data && typeof data === "object") {
-            allVideos = sortNewestFirst(
-              Object.keys(data).map((k, idx) => ({ id: k, ...data[k], _rawIndex: idx }))
-            );
-          } else {
-            allVideos = [];
-          }
-        }
-      } catch (e) {
-        allVideos = [];
+        await AdController.show();
+        addCoins(cfg.adReward);
+        status.textContent = `Thank you! +${cfg.adReward} Coins added.`;
+      } catch (err) {
+        status.textContent = "Ad closed early or no ad available right now.";
       } finally {
-        isVideosLoaded = true;
-        renderVideos();
+        btn.disabled = false;
+      }
+    }
+
+    const arenaBox = document.getElementById("arenaBox");
+    const canvas = document.getElementById("orbitCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = 360, H = 295;
+
+    const stars = Array.from({ length: 38 }, () => ({
+      x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, a: Math.random()
+    }));
+
+    function fitCanvas() {
+      const rect = arenaBox.getBoundingClientRect();
+      if (rect.width < 40) return;
+      W = Math.floor(rect.width);
+      H = Math.floor(rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!running) drawIdle();
+    }
+    new ResizeObserver(fitCanvas).observe(arenaBox);
+
+    let running = false;
+    let angle = -Math.PI / 2;
+    let onInner = true;
+    let currentR = 55;
+    let score = 0;
+    let meteors = [];
+    let trail = [];
+    let floatTexts = [];
+    let frame = 0;
+    let raf = null;
+
+    function toggleRing() {
+      if (!running) return;
+      onInner = !onInner;
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      toggleRing();
+    });
+
+    function getRings() {
+      const base = Math.min(W, H) * 0.42;
+      return { r1: Math.max(40, base * 0.50), r2: Math.max(74, base * 0.96) };
+    }
+
+    function startGame() {
+      fitCanvas();
+      running = true;
+      angle = -Math.PI / 2;
+      onInner = true;
+      currentR = getRings().r1;
+      score = 0;
+      meteors = [];
+      trail = [];
+      floatTexts = [];
+      frame = 0;
+      document.getElementById("hudScore").textContent = "0";
+      document.getElementById("gameStatus").textContent = "Orbit active! Dodge meteors to build score.";
+      if (raf) cancelAnimationFrame(raf);
+      loop();
+    }
+
+    function drawBg(cx, cy, r1, r2) {
+      ctx.clearRect(0, 0, W, H);
+      stars.forEach(s => {
+        s.a += 0.02;
+        ctx.fillStyle = `rgba(226, 232, 240, ${0.2 + Math.abs(Math.sin(s.a)) * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      [r1, r2].forEach((rad, i) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 0 ? "rgba(34, 211, 238, 0.35)" : "rgba(168, 85, 247, 0.32)";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      });
+
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 26);
+      grad.addColorStop(0, "#22d3ee");
+      grad.addColorStop(0.55, "#7e22ce");
+      grad.addColorStop(1, "rgba(126, 34, 206, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawIdle() {
+      const cx = W / 2, cy = H / 2;
+      const { r1, r2 } = getRings();
+      drawBg(cx, cy, r1, r2);
+      const px = cx + Math.cos(angle) * r1;
+      const py = cy + Math.sin(angle) * r1;
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#22d3ee";
+      ctx.fill();
+    }
+
+    function loop() {
+      if (!running) return;
+      frame++;
+      const cx = W / 2, cy = H / 2;
+      const { r1, r2 } = getRings();
+      drawBg(cx, cy, r1, r2);
+
+      const isNormal = cfg.difficulty === "normal";
+      angle += isNormal ? 0.034 : 0.025;
+      const targetR = onInner ? r1 : r2;
+      currentR += (targetR - currentR) * 0.22;
+
+      const px = cx + Math.cos(angle) * currentR;
+      const py = cy + Math.sin(angle) * currentR;
+
+      trail.push({ x: px, y: py });
+      if (trail.length > 14) trail.shift();
+      trail.forEach((t, idx) => {
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, (idx / trail.length) * 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(34, 211, 238, ${(idx / trail.length) * 0.35})`;
+        ctx.fill();
+      });
+
+      const interval = isNormal ? 65 : 88;
+      if (frame % interval === 0 && meteors.length < 3) {
+        meteors.push({
+          a: angle + Math.PI * (0.72 + Math.random() * 0.56),
+          inRing: Math.random() < 0.5,
+          age: 0,
+          life: 225
+        });
       }
 
-      try {
-        const cRes = await fetch(`${FIREBASE_URL}/channels.json`);
-        if (cRes.ok) {
-          const cData = await cRes.json();
-          const cList = document.getElementById("channelList");
-          if (cData && typeof cData === "object") {
-            cList.innerHTML = Object.values(cData).map(ch => `
-              <div class="card" style="padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                <div>
-                  <div style="font-weight:700;">${ch.name || 'Channel'}</div>
-                  <div style="font-size:12px;color:var(--sub);">${ch.desc || ""}</div>
-                </div>
-                <button class="btn-watch" style="flex:none;padding:8px 14px;" onclick="openTargetLink('${String(ch.url || '').replace(/'/g, "\\'")}', false)">Join</button>
-              </div>
-            `).join("");
-          }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.age++;
+        const mr = m.inRing ? r1 : r2;
+        const mx = cx + Math.cos(m.a) * mr;
+        const my = cy + Math.sin(m.a) * mr;
+        const armed = m.age > 65;
+
+        if (!armed) {
+          const pulse = 10 + Math.sin(m.age * 0.25) * 3;
+          ctx.beginPath();
+          ctx.arc(mx, my, pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(251, 113, 133, 0.5)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
         }
-      } catch (e) {}
-    }
 
-    function toggleFav(id) {
-      if (favs.includes(id)) {
-        favs = favs.filter(x => x !== id);
-      } else {
-        favs.push(id);
+        ctx.beginPath();
+        ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = armed ? "#fb7185" : "rgba(251, 113, 133, 0.28)";
+        ctx.fill();
+
+        if (armed && Math.hypot(px - mx, py - my) < 10.5) {
+          running = false;
+          if (score > bestScore) bestScore = score;
+          const earned = Math.floor(score / 5) * cfg.gameReward;
+          if (earned > 0) addCoins(earned);
+          else syncUser();
+          document.getElementById("gameStatus").textContent =
+            `Round finished! Score: ${score} (+${earned} Coins). Tap Start Orbit to play again.`;
+          return;
+        }
+
+        if (m.age >= m.life) {
+          meteors.splice(i, 1);
+          score++;
+          document.getElementById("hudScore").textContent = String(score);
+          floatTexts.push({ x: mx, y: my, text: "+1", alpha: 1 });
+        }
       }
-      safeStorageSet("favs", favs);
-      updateStats();
-      renderVideos();
-    }
 
-    function updateStats() {
-      pruneExpiredUnlocks();
-      const activeUnlockedCount = Object.keys(unlockedMap).filter(id => getRemainingUnlockMs(id) > 0).length;
-      document.getElementById("stFav").innerText = favs.length;
-      document.getElementById("stUnl").innerText = activeUnlockedCount;
-      document.getElementById("stWat").innerText = watchedCount;
-    }
-
-    function setCat(cat, el) {
-      currentCat = cat;
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      renderVideos();
-    }
-
-    function switchTab(tab, el) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      const target = document.getElementById("tab-" + tab);
-      if (target) target.classList.add("active");
-      if (el) {
-        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-        el.classList.add("active");
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 0.7;
+        ft.alpha -= 0.03;
+        ctx.fillStyle = `rgba(52, 211, 153, ${Math.max(0, ft.alpha)})`;
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(ft.text, ft.x - 6, ft.y);
+        if (ft.alpha <= 0) floatTexts.splice(i, 1);
       }
+
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#22d3ee";
+      ctx.shadowColor = "#22d3ee";
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      raf = requestAnimationFrame(loop);
     }
 
-    function toggleDrawer() {
-      document.getElementById("drawer").classList.toggle("open");
-      document.getElementById("overlay").classList.toggle("show");
-    }
-
-    function toggleTheme() {
-      document.body.classList.toggle("light");
-    }
-
-    function toggleSearch() {
-      const box = document.getElementById("searchBox");
-      box.classList.toggle("show");
-      if (box.classList.contains("show")) {
-        document.getElementById("searchInput").focus();
-      }
-    }
-
-    function getShareLink() {
-      const bot = getCleanBotUsername();
-      return `https://t.me/${bot}?startapp=${user.id}`;
-    }
-
-    function copyRefLink() {
-      const link = getShareLink();
-      copyTextToClipboard(link);
-      if (tg && typeof tg.showAlert === "function") {
-        tg.showAlert("Referral link copied!");
-      } else {
-        alert("Referral link copied:\n" + link);
-      }
-    }
-
-    function shareApp() {
-      const link = getShareLink();
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Watch viral videos here!")}`;
-      if (tg && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(shareUrl);
-      } else {
-        window.open(shareUrl, "_blank");
-      }
-    }
-
-    setInterval(() => {
-      if (Object.keys(unlockedMap).length > 0) {
-        renderVideos();
-      }
-    }, 1000);
-
-    loadData();
+    fitCanvas();
   </script>
 </body>
 </html>
