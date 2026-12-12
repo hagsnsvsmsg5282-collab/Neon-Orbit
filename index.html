@@ -15,20 +15,26 @@
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #1a1d26;
-      --text: #ffffff;
-      --sub: #9ca3af;
+      --bg: #0b0f19;
+      --card: rgba(24, 30, 46, 0.72);
+      --glass-surface: rgba(255, 255, 255, 0.05);
+      --text: #f8fafc;
+      --sub: #94a3b8;
       --accent: #3b82f6;
-      --border: #2a2f3d;
+      --accent-2: #8b5cf6;
+      --border: rgba(255, 255, 255, 0.12);
+      --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     body.light {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --sub: #6b7280;
+      --bg: #eef2ff;
+      --card: rgba(255, 255, 255, 0.78);
+      --glass-surface: rgba(255, 255, 255, 0.65);
+      --text: #0f172a;
+      --sub: #475569;
       --accent: #2563eb;
-      --border: #e5e7eb;
+      --accent-2: #7c3aed;
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow-glass: 0 10px 28px rgba(37, 99, 235, 0.1);
     }
     * {
       box-sizing: border-box;
@@ -40,12 +46,21 @@
     html, body {
       width: 100%;
       min-height: 100vh;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(59, 130, 246, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(139, 92, 246, 0.16), transparent 40%),
+        var(--bg);
       color: var(--text);
       overflow-x: hidden;
     }
+    body.light {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(59, 130, 246, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.12), transparent 40%),
+        var(--bg);
+    }
     body {
-      padding-bottom: 80px;
+      padding-bottom: 84px;
     }
 
     /* Error Toast */
@@ -54,15 +69,18 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: #ef4444;
+      background: rgba(239, 68, 68, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #fff;
       padding: 10px 18px;
-      border-radius: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 13px;
       font-weight: 700;
       z-index: 400;
       display: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(239, 68, 68, 0.35);
       white-space: nowrap;
     }
     .error-toast.show { display: block; }
@@ -74,11 +92,14 @@
       z-index: 50;
       width: 100%;
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 12px 15px;
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     }
     .header-left {
       display: flex;
@@ -86,40 +107,51 @@
       gap: 10px;
     }
     .badge {
-      background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(139, 92, 246, 0.9));
       color: #fff;
       font-size: 11px;
       font-weight: 800;
       padding: 3px 8px;
-      border-radius: 6px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
     }
     .icon-btn {
-      background: transparent;
-      border: none;
+      background: var(--glass-surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
       color: var(--text);
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
-      padding: 4px;
+      padding: 5px 8px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
     }
 
     /* Drawer Menu */
     .drawer {
       position: fixed;
       top: 0;
-      left: -260px;
-      width: 250px;
+      left: -265px;
+      width: 255px;
       height: 100%;
       background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       z-index: 100;
       padding: 20px;
       transition: left 0.25s ease;
       border-right: 1px solid var(--border);
+      box-shadow: var(--shadow-glass);
     }
     .drawer.open { left: 0; }
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(4px);
       z-index: 90;
       display: none;
     }
@@ -135,12 +167,18 @@
     .search-box input {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: var(--text);
       font-size: 14px;
       outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
     }
 
     /* Categories */
@@ -158,17 +196,21 @@
       border-radius: 20px;
       border: 1px solid var(--border);
       background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: var(--sub);
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
+      transition: all 0.2s ease;
     }
     .cat-btn.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(139, 92, 246, 0.85));
       color: #fff;
-      border-color: var(--accent);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.32);
     }
 
     .count-bar {
@@ -177,6 +219,55 @@
       color: var(--sub);
       display: flex;
       justify-content: space-between;
+    }
+
+    /* Bot Notification Bar */
+    .bot-alert-wrap {
+      padding: 0 15px 12px;
+      width: 100%;
+    }
+    .bot-alert-bar {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-glass);
+    }
+    .bot-alert-copy {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .bot-alert-copy strong {
+      display: block;
+      color: #60a5fa;
+      margin-bottom: 2px;
+    }
+    body.light .bot-alert-copy strong {
+      color: #2563eb;
+    }
+    .bot-alert-copy span {
+      color: var(--sub);
+      font-size: 11px;
+    }
+    .bot-alert-btn {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
     }
 
     /* Cards Grid */
@@ -193,7 +284,7 @@
         max-width: 960px;
         margin: 0 auto;
       }
-      .cats, .count-bar, .search-box {
+      .cats, .count-bar, .bot-alert-wrap, .search-box {
         max-width: 960px;
         margin-left: auto;
         margin-right: auto;
@@ -202,8 +293,10 @@
 
     .feed-loader {
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 28px 18px;
       text-align: center;
       color: var(--sub);
@@ -212,6 +305,7 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
+      box-shadow: var(--shadow-glass);
     }
     .mini-spinner {
       width: 26px;
@@ -224,21 +318,45 @@
 
     .card {
       background: var(--card);
-      border-radius: 12px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border);
       width: 100%;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow-glass);
+      transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
+
+    /* Strong Highlight & Glow for Shared Post Link */
+    @keyframes sharedCardGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 0 2px #38bdf8,
+          0 0 24px rgba(56, 189, 248, 0.65),
+          0 0 46px rgba(139, 92, 246, 0.45);
+        transform: translateY(-2px) scale(1.01);
+      }
+      50% {
+        box-shadow:
+          0 0 0 3px #a855f7,
+          0 0 34px rgba(168, 85, 247, 0.78),
+          0 0 60px rgba(59, 130, 246, 0.55);
+        transform: translateY(-3px) scale(1.015);
+      }
+    }
+
     .card.highlight {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+      border-color: #38bdf8;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), var(--card) 55%, rgba(168, 85, 247, 0.16));
+      animation: sharedCardGlow 1.5s ease-in-out infinite;
     }
+
     .thumb-wrap {
       position: relative;
       width: 100%;
       height: 190px;
-      background: #11131a;
+      background: rgba(15, 23, 42, 0.6);
     }
     .thumb-wrap img {
       width: 100%;
@@ -248,46 +366,69 @@
     }
     .cat-tag {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      background: var(--accent);
+      top: 10px;
+      left: 10px;
+      background: rgba(37, 99, 235, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #fff;
       font-size: 10px;
       font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 4px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
+
+    /* Green Glass NEW Tag */
     .new-tag {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      background: #ef4444;
-      color: #fff;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(34, 197, 94, 0.25));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.65);
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 4px;
-      letter-spacing: 0.4px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.6px;
+      text-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .card-body { padding: 12px; }
+    body.light .new-tag {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.22), rgba(34, 197, 94, 0.18));
+      color: #15803d;
+      border-color: rgba(22, 163, 74, 0.55);
+      text-shadow: none;
+    }
+
+    .card-body { padding: 13px; }
     .channel-sub {
       font-size: 11px;
-      color: #8b5cf6;
+      color: #a78bfa;
       font-weight: 700;
       margin-bottom: 4px;
     }
-    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    body.light .channel-sub {
+      color: #6d28d9;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
     .card-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
       color: var(--sub);
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
     .unl-timer {
-      color: #10b981;
+      color: #34d399;
       font-weight: 700;
+    }
+    body.light .unl-timer {
+      color: #059669;
     }
     .card-actions {
       display: flex;
@@ -297,19 +438,22 @@
     .btn-watch {
       flex: 1;
       padding: 10px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(37, 99, 235, 0.92));
       color: #fff;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
     }
     .btn-icon-action {
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--glass-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: var(--text);
       cursor: pointer;
       font-size: 14px;
@@ -319,16 +463,18 @@
       flex-shrink: 0;
     }
     .btn-fav.saved {
-      color: #ef4444;
-      border-color: #ef4444;
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.6);
+      background: rgba(244, 63, 94, 0.14);
     }
 
     /* Modal & Countdown Ad Animation */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 14, 0.85);
-      backdrop-filter: blur(4px);
+      background: rgba(3, 7, 18, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 200;
       display: none;
       align-items: center;
@@ -337,18 +483,76 @@
     }
     .modal.show { display: flex; }
     .modal-box {
-      background: #171528;
-      border: 1px solid #2e294d;
-      border-radius: 18px;
+      background: rgba(22, 27, 44, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
       padding: 24px 20px;
       width: 100%;
       max-width: 345px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     body.light .modal-box {
-      background: var(--card);
-      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Entry Notification Popup */
+    #botNotifyPopupModal {
+      z-index: 320;
+    }
+    .notify-popup-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(59, 130, 246, 0.24));
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
+    }
+    .notify-popup-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .notify-popup-desc {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .notify-start-btn {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(37, 99, 235, 0.9));
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+    }
+    .notify-later-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--glass-surface);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .dots-row {
@@ -361,7 +565,7 @@
       width: 8px;
       height: 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(148, 163, 184, 0.3);
       transition: all 0.25s ease;
     }
     .dot-pill.active {
@@ -402,7 +606,8 @@
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--glass-surface);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -412,11 +617,8 @@
     .countdown-num {
       font-size: 18px;
       font-weight: 800;
-      color: #ffffff;
-      line-height: 1.1;
-    }
-    body.light .countdown-num {
       color: var(--text);
+      line-height: 1.1;
     }
     .countdown-sub {
       font-size: 9px;
@@ -438,17 +640,20 @@
     .status-chip {
       display: inline-block;
       padding: 6px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.6px;
-      background: rgba(139, 92, 246, 0.18);
+      background: rgba(139, 92, 246, 0.2);
       color: #c4b5fd;
       border: 1px solid rgba(139, 92, 246, 0.35);
       margin-bottom: 14px;
     }
+    body.light .status-chip {
+      color: #5b21b6;
+    }
     .helpful-banner {
-      background: rgba(59, 130, 246, 0.14);
+      background: rgba(59, 130, 246, 0.16);
       border: 1px solid rgba(59, 130, 246, 0.35);
       color: #93c5fd;
       border-radius: 10px;
@@ -456,12 +661,15 @@
       font-size: 12px;
       font-weight: 600;
     }
+    body.light .helpful-banner {
+      color: #1d4ed8;
+    }
     .next-step-btn {
       width: 100%;
       padding: 12px;
       margin-top: 12px;
-      border: none;
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
       background: linear-gradient(135deg, #3b82f6, #8b5cf6);
       color: #fff;
       font-weight: 800;
@@ -474,8 +682,9 @@
     }
 
     .step-badge {
-      background: rgba(59,130,246,0.15);
-      color: var(--accent);
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
       padding: 4px 10px;
       border-radius: 20px;
       font-size: 12px;
@@ -483,13 +692,16 @@
       display: inline-block;
       margin-bottom: 10px;
     }
+    body.light .step-badge {
+      color: #1d4ed8;
+    }
     .modal-btn {
       width: 100%;
       padding: 12px;
       margin-top: 12px;
-      border: none;
-      border-radius: 8px;
-      background: #10b981;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.9);
       color: #fff;
       font-weight: 700;
       font-size: 14px;
@@ -498,9 +710,9 @@
     .share-link-box {
       width: 100%;
       padding: 10px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--glass-surface);
       color: var(--text);
       font-size: 12px;
       margin-top: 10px;
@@ -515,18 +727,22 @@
     .section.active { display: block; }
     .profile-card {
       background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       padding: 20px;
-      border-radius: 14px;
+      border-radius: 16px;
       text-align: center;
       border: 1px solid var(--border);
       max-width: 500px;
       margin: 0 auto;
+      box-shadow: var(--shadow-glass);
     }
     .avatar {
       width: 70px;
       height: 70px;
       border-radius: 50%;
-      background: var(--accent);
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border: 2px solid rgba(255, 255, 255, 0.25);
       color: #fff;
       display: flex;
       align-items: center;
@@ -534,6 +750,7 @@
       font-size: 26px;
       font-weight: bold;
       margin: 0 auto 10px;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
     }
     .stats-row {
       display: grid;
@@ -542,20 +759,21 @@
       margin: 16px 0;
     }
     .stat-box {
-      background: var(--bg);
+      background: var(--glass-surface);
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
-    .stat-num { font-size: 18px; font-weight: 800; color: var(--accent); }
+    .stat-num { font-size: 18px; font-weight: 800; color: #60a5fa; }
+    body.light .stat-num { color: #2563eb; }
     .stat-lbl { font-size: 11px; color: var(--sub); }
     .action-list button {
       width: 100%;
       padding: 12px;
       margin-top: 8px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--glass-surface);
       color: var(--text);
       font-weight: 600;
       cursor: pointer;
@@ -570,10 +788,13 @@
       right: 0;
       width: 100%;
       background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: flex;
       justify-content: space-around;
       padding: 8px 0;
       border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.2);
       z-index: 50;
     }
     .nav-item {
@@ -588,7 +809,8 @@
       cursor: pointer;
       flex: 1;
     }
-    .nav-item.active { color: var(--accent); font-weight: 700; }
+    .nav-item.active { color: #60a5fa; font-weight: 700; }
+    body.light .nav-item.active { color: #2563eb; }
     .nav-icon { font-size: 18px; }
   </style>
 </head>
@@ -601,7 +823,7 @@
   <div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
   <div class="drawer" id="drawer">
     <h3 style="margin-bottom:15px;" id="drawerTitle">MINI APP PRO</h3>
-    <button onclick="toggleTheme()" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;">
+    <button onclick="toggleTheme()" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--glass-surface);color:var(--text);cursor:pointer;">
       🌓 Switch Dark / Light Theme
     </button>
     <p style="margin-top:20px;font-size:12px;color:var(--sub);">Version 2.9 • Firebase Connected</p>
@@ -632,6 +854,26 @@
       <span>Videos</span>
       <span id="videoCount">0</span>
     </div>
+
+    <!-- ==================== START: BOT NOTIFICATION BUTTON ==================== -->
+    <div class="bot-alert-wrap">
+      <div class="bot-alert-bar" id="botAlertBar">
+        <div class="bot-alert-copy">
+          <strong>নতুন ভিডিও নোটিফিকেশন চান?</strong>
+          <span>বটে গিয়ে Start চাপলে সব আপডেট পাবেন।</span>
+        </div>
+        <a
+          href="https://t.me/NeonOrbitgameBot?start=miniapp_user"
+          target="_blank"
+          class="bot-alert-btn"
+          onclick="markBotPopupSeen()"
+        >
+          🔔 Start Bot
+        </a>
+      </div>
+    </div>
+    <!-- ==================== END: BOT NOTIFICATION BUTTON ==================== -->
+
     <div class="grid" id="videoGrid">
       <div class="feed-loader">
         <div class="mini-spinner"></div>
@@ -682,6 +924,29 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== START: ENTRY NOTIFICATION POPUP ==================== -->
+  <div class="modal" id="botNotifyPopupModal" onclick="handleNotifyBackdropClick(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="notify-popup-icon">🔔</div>
+      <div class="notify-popup-title">নতুন ভিডিওর নোটিফিকেশন চান?</div>
+      <div class="notify-popup-desc">
+        আপনি কি নতুন ভিডিওর নোটিফিকেশন পেতে চান? পেতে হলে <strong>স্টার্ট বট</strong> ক্লিক করে ওকে করুন।
+      </div>
+      <a
+        href="https://t.me/NeonOrbitgameBot?start=from_miniapp"
+        target="_blank"
+        class="notify-start-btn"
+        onclick="openBotForNotifications(event, this.href)"
+      >
+        🚀 স্টার্ট বট
+      </a>
+      <button type="button" class="notify-later-btn" onclick="closeBotNotifyPopup()">
+        পরে দেখব
+      </button>
+    </div>
+  </div>
+  <!-- ==================== END: ENTRY NOTIFICATION POPUP ==================== -->
 
   <!-- 5s Countdown & Manual Next Step Ad Modal -->
   <div class="modal" id="unlockModal">
@@ -748,6 +1013,64 @@
     document.getElementById("uName").innerText = user.first_name || "Guest";
     document.getElementById("uId").innerText = "ID: " + user.id;
     document.getElementById("uAvatar").innerText = (user.first_name || "G").charAt(0).toUpperCase();
+
+    const BOT_POPUP_SEEN_KEY = "bot_notify_popup_seen_v1_" + String(user.id || "guest");
+
+    function hasSeenBotPopup() {
+      try {
+        return localStorage.getItem(BOT_POPUP_SEEN_KEY) === "1" || localStorage.getItem("bot_notify_started_click") === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markBotPopupSeen() {
+      try {
+        localStorage.setItem(BOT_POPUP_SEEN_KEY, "1");
+        localStorage.setItem("bot_notify_started_click", "1");
+      } catch (e) {}
+    }
+
+    function closeBotNotifyPopup() {
+      markBotPopupSeen();
+      const modal = document.getElementById("botNotifyPopupModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    function handleNotifyBackdropClick(e) {
+      if (e && e.target && e.target.id === "botNotifyPopupModal") {
+        closeBotNotifyPopup();
+      }
+    }
+
+    function openBotForNotifications(ev, url) {
+      markBotPopupSeen();
+      const modal = document.getElementById("botNotifyPopupModal");
+      if (modal) modal.classList.remove("show");
+
+      const botUrl = url || `https://t.me/${getCleanBotUsername()}?start=from_miniapp`;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        if (ev) ev.preventDefault();
+        tg.openTelegramLink(botUrl);
+      }
+    }
+
+    function showEntryBotPopupIfNeeded() {
+      try {
+        if (hasSeenBotPopup()) return;
+        setTimeout(() => {
+          if (hasSeenBotPopup()) return;
+          const unlockOpen = document.getElementById("unlockModal")?.classList.contains("show");
+          const shareOpen = document.getElementById("shareModal")?.classList.contains("show");
+          if (unlockOpen || shareOpen) return;
+          const popup = document.getElementById("botNotifyPopupModal");
+          if (popup) {
+            markBotPopupSeen();
+            popup.classList.add("show");
+          }
+        }, 500);
+      } catch (e) {}
+    }
 
     let settings = {
       adEnabled: true,
@@ -1529,8 +1852,10 @@
     }, 1000);
 
     loadData();
+    showEntryBotPopupIfNeeded();
   </script>
-<!-- ==================== START: MINI APP USER TRACKER (bordcast-bot) ==================== -->
+
+  <!-- ==================== START: MINI APP USER TRACKER (bordcast-bot) ==================== -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -1580,6 +1905,5 @@
     })();
   </script>
   <!-- ==================== END: MINI APP USER TRACKER (bordcast-bot) ==================== -->
-</body>
 </body>
 </html>
