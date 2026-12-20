@@ -147,6 +147,46 @@
       transform: translateY(1px) scale(0.95);
     }
 
+    /* Live Active User Badge */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #4ade80;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.24), rgba(16, 185, 129, 0.14));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+    }
+    body.light .live-badge {
+      color: #15803d;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(22, 163, 74, 0.12));
+      border-color: rgba(21, 128, 61, 0.45);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+    body.light .live-dot {
+      background: #16a34a;
+      box-shadow: 0 0 6px rgba(22, 163, 74, 0.7);
+    }
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.55; }
+    }
+
+
     /* Drawer Menu */
     .drawer {
       position: fixed;
@@ -972,7 +1012,11 @@
       <span style="font-weight:800;font-size:15px;" id="headerTitle">Viral Video</span>
       <span class="badge" id="headerBadge">PRO</span>
     </div>
-    <div style="display:flex;gap:10px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="live-badge" id="liveUserBadge" title="Live active users">
+        <span class="live-dot"></span>
+        <span id="liveUserCount">1</span>
+      </div>
       <button class="icon-btn" onclick="toggleSearch()">🔍</button>
       <button class="icon-btn" onclick="switchTab('profile')">👤</button>
     </div>
@@ -1991,26 +2035,15 @@
     showEntryBotPopupIfNeeded();
   </script>
 
-  <!-- ==================== START: MINI APP USER TRACKER (bordcast-bot) ==================== -->
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- ==================== START: MINI APP USER TRACKER & LIVE ONLINE COUNTER (bordcast-bot) ==================== -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script>
-    (function saveMiniAppUserToBroadcastDb() {
+    (function initLiveUsersAndBroadcastTracker() {
       try {
         const tg = window.Telegram && window.Telegram.WebApp;
         if (tg && typeof tg.ready === "function") {
           tg.ready();
-        }
-
-        const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if (!user || !user.id) {
-          return;
-        }
-
-        const userId = String(user.id).trim();
-        if (!/^-?\d{5,15}$/.test(userId)) {
-          return;
         }
 
         const broadcastFirebaseConfig = {
@@ -2026,20 +2059,66 @@
           firebase.initializeApp(broadcastFirebaseConfig, trackerAppName);
 
         const trackerDb = trackerApp.database();
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 
-        trackerDb.ref("mini_app_users/" + userId).update({
-          chatId: userId,
-          openedMiniApp: true,
-          username: user.username || "",
-          firstName: user.first_name || "",
-          lastName: user.last_name || "",
-          lastSeenAt: Date.now()
+        // 1. Existing Telegram user save (kept identical)
+        if (tgUser && tgUser.id) {
+          const userId = String(tgUser.id).trim();
+          if (/^-?\d{5,15}$/.test(userId)) {
+            trackerDb.ref("mini_app_users/" + userId).update({
+              chatId: userId,
+              openedMiniApp: true,
+              username: tgUser.username || "",
+              firstName: tgUser.first_name || "",
+              lastName: tgUser.last_name || "",
+              lastSeenAt: Date.now()
+            });
+          }
+        }
+
+        // 2. Real-time Live Online Users counter using Firebase presence
+        let sessionKey = "";
+        if (tgUser && tgUser.id) {
+          sessionKey = "tg_" + String(tgUser.id).trim();
+        } else {
+          try {
+            sessionKey = sessionStorage.getItem("live_session_id");
+            if (!sessionKey) {
+              sessionKey = "guest_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+              sessionStorage.setItem("live_session_id", sessionKey);
+            }
+          } catch (e) {
+            sessionKey = "guest_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+          }
+        }
+
+        const onlineRef = trackerDb.ref("live_online_users");
+        const myPresenceRef = onlineRef.child(sessionKey);
+        const connectedRef = trackerDb.ref(".info/connected");
+
+        connectedRef.on("value", (snap) => {
+          if (snap.val() === true) {
+            myPresenceRef.onDisconnect().remove();
+            myPresenceRef.set({
+              active: true,
+              ts: firebase.database.ServerValue.TIMESTAMP
+            });
+          }
+        });
+
+        // Listen and update the top-corner live active user count
+        const liveCountEl = document.getElementById("liveUserCount");
+        onlineRef.on("value", (snap) => {
+          const count = snap.exists() ? snap.numChildren() : 1;
+          if (liveCountEl) {
+            liveCountEl.innerText = String(count);
+          }
         });
       } catch (err) {
-        console.error("Broadcast user save error:", err);
+        console.error("Broadcast / Live user tracker error:", err);
       }
     })();
   </script>
-  <!-- ==================== END: MINI APP USER TRACKER (bordcast-bot) ==================== -->
+  <!-- ==================== END: MINI APP USER TRACKER & LIVE ONLINE COUNTER (bordcast-bot) ==================== -->
 </body>
 </html>
