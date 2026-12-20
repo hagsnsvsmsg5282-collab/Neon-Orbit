@@ -55,6 +55,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+    html {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
     html, body {
       width: 100%;
       min-height: 100vh;
@@ -105,8 +109,9 @@
       z-index: 50;
       width: 100%;
       background: var(--card);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform: translateZ(0);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -407,16 +412,18 @@
         radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.25), transparent 44%),
         radial-gradient(circle at 88% 92%, rgba(23, 37, 84, 0.24), transparent 46%),
         var(--card);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-radius: 22px;
       overflow: hidden;
       border: 1.5px solid var(--border);
       width: 100%;
+      contain: layout style paint;
+      transform: translateZ(0);
       box-shadow:
         0 0 0 1px rgba(23, 37, 84, 0.48),
         var(--shadow-3d);
-      transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .card::before {
       content: "";
@@ -540,8 +547,6 @@
       padding: 8px 11px;
       border-radius: 12px;
       background: var(--glass-gloss), rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(147, 197, 253, 0.2);
       box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.22),
@@ -952,8 +957,9 @@
       max-width: 960px;
       margin: 0 auto;
       background: var(--glass-gloss), var(--card);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform: translateZ(0);
       display: flex;
       justify-content: space-around;
       padding: 8px 6px;
@@ -1425,7 +1431,8 @@
     function focusSharedVideoIfAny() {
       const sharedId = getSharedVideoIdFromUrl();
       if (!sharedId) return;
-      const targetCard = document.querySelector(`.card[data-vid="${CSS.escape(sharedId)}"]`);
+      const safeSelector = (window.CSS && typeof CSS.escape === "function") ? CSS.escape(String(sharedId)) : String(sharedId).replace(/"/g, '\\"');
+      const targetCard = document.querySelector(`.card[data-vid="${safeSelector}"]`);
       if (targetCard) {
         document.querySelectorAll(".card.highlight").forEach(c => c.classList.remove("highlight"));
         targetCard.classList.add("highlight");
@@ -1546,7 +1553,7 @@
       return `
         <div class="card" data-vid="${String(v.id).replace(/"/g, "&quot;")}">
           <div class="thumb-wrap">
-            <img src="${v.thumb || ''}" alt="thumb" loading="lazy" onerror="this.src='https://picsum.photos/600/360?random=22'" />
+            <img src="${v.thumb || ''}" alt="thumb" loading="lazy" decoding="async" onerror="this.src='https://picsum.photos/600/360?random=22'" />
             <span class="cat-tag">${v.category || 'HOT'}</span>
             ${newBadge}
           </div>
@@ -2026,9 +2033,22 @@
     }
 
     setInterval(() => {
-      if (Object.keys(unlockedMap).length > 0) {
+      if (!Object.keys(unlockedMap).length) return;
+      const hadExpired = pruneExpiredUnlocks();
+      const timers = document.querySelectorAll(".card[data-vid] .unl-timer");
+      if (hadExpired) {
         renderVideos();
+        return;
       }
+      timers.forEach((el) => {
+        const card = el.closest(".card[data-vid]");
+        if (!card) return;
+        const vid = card.getAttribute("data-vid");
+        const remMs = getRemainingUnlockMs(vid);
+        if (remMs > 0) {
+          el.textContent = formatRemaining(remMs);
+        }
+      });
     }, 1000);
 
     loadData();
