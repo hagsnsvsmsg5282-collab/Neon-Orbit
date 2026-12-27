@@ -405,25 +405,24 @@
       animation: spinRing 0.8s linear infinite;
     }
 
-    /* 3D Transparent Glass Video Card with 3D Frame Border */
+    /* 3D Transparent Glass Video Card with 3D Frame Border (GPU-accelerated smooth scroll) */
     .card {
       position: relative;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.25), transparent 44%),
-        radial-gradient(circle at 88% 92%, rgba(23, 37, 84, 0.24), transparent 46%),
-        var(--card);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(16, 36, 76, 0.94), rgba(8, 17, 38, 0.96));
+      border-radius: 20px;
       overflow: hidden;
       border: 1.5px solid var(--border);
       width: 100%;
+      content-visibility: auto;
+      contain-intrinsic-size: 315px;
       contain: layout style paint;
       transform: translateZ(0);
-      box-shadow:
-        0 0 0 1px rgba(23, 37, 84, 0.48),
-        var(--shadow-3d);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    body.light .card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(226, 238, 255, 0.96));
+      box-shadow: 0 8px 20px rgba(23, 37, 84, 0.12);
     }
     .card::before {
       content: "";
@@ -1030,7 +1029,7 @@
 
   <!-- Search -->
   <div class="search-box" id="searchBox">
-    <input type="text" id="searchInput" placeholder="Search videos..." oninput="renderVideos()" />
+    <input type="text" id="searchInput" placeholder="Search videos..." oninput="debouncedRenderVideos()" />
   </div>
 
   <!-- TAB 1: HOME -->
@@ -1560,6 +1559,12 @@
       });
     }
 
+    let searchDebounceTimer = null;
+    function debouncedRenderVideos() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderVideos, 120);
+    }
+
     function renderVideos() {
       pruneExpiredUnlocks();
       const grid = document.getElementById("videoGrid");
@@ -1936,7 +1941,31 @@
       }
     }
 
+    const CACHE_KEYS = {
+      videos: "cache_videos_v1",
+      categories: "cache_categories_v1",
+      settings: "cache_settings_v1",
+      channels: "cache_channels_v1"
+    };
+
+    function hydrateFromCache() {
+      const cachedSettings = safeStorageGet(CACHE_KEYS.settings, null);
+      if (cachedSettings && typeof cachedSettings === "object") {
+        settings = { ...settings, ...cachedSettings };
+      }
+      const cachedCats = safeStorageGet(CACHE_KEYS.categories, null);
+      if (Array.isArray(cachedCats) && cachedCats.length) {
+        categories = cachedCats;
+      }
+      const cachedVideos = safeStorageGet(CACHE_KEYS.videos, null);
+      if (Array.isArray(cachedVideos) && cachedVideos.length) {
+        allVideos = sortNewestFirst(cachedVideos);
+        isVideosLoaded = true;
+      }
+    }
+
     async function loadData() {
+      hydrateFromCache();
       applySettingsUI();
       renderCategories();
       renderVideos();
@@ -1948,83 +1977,77 @@
         return;
       }
 
-      try {
-        const sRes = await fetch(`${FIREBASE_URL}/settings.json`);
-        if (sRes.ok) {
-          const sData = await sRes.json();
-          if (sData && typeof sData === "object") {
-            settings = {
-              ...settings,
-              ...sData,
-              botUsername: DEFAULT_BOT_USERNAME,
-              miniAppUrl: MINI_APP_URL,
-              interstitialBlockId: String(sData.interstitialBlockId || sData.adsgramBlockId || "").trim(),
-              rewardBlockId: String(sData.rewardBlockId || "").trim(),
-              defaultAdSequence: String(sData.defaultAdSequence || "auto_3").trim(),
-              adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
-              adSteps: parseInt(sData.adSteps, 10) || 3
-            };
-            applySettingsUI();
-          }
+      const fetchJson = async (path) => {
+        try {
+          const r = await fetch(`${FIREBASE_URL}/${path}.json`, { cache: "no-store" });
+          return r.ok ? await r.json() : null;
+        } catch (e) {
+          return null;
         }
-      } catch (e) {}
+      };
 
-      try {
-        const catRes = await fetch(`${FIREBASE_URL}/categories.json`);
-        if (catRes.ok) {
-          const catData = await catRes.json();
-          if (Array.isArray(catData) && catData.length) {
-            categories = catData;
-          } else if (catData && typeof catData === "object") {
-            categories = Object.values(catData);
-          }
-          renderCategories();
-        }
-      } catch (e) {}
+      const [sData, catData, vData, cData] = await Promise.all([
+        fetchJson("settings"),
+        fetchJson("categories"),
+        fetchJson("videos"),
+        fetchJson("channels")
+      ]);
 
-      try {
-        const res = await fetch(`${FIREBASE_URL}/videos.json`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            allVideos = sortNewestFirst(
-              data
-                .map((item, idx) => item && typeof item === "object" ? { id: String(idx), ...item, _rawIndex: idx } : null)
-                .filter(Boolean)
-            );
-          } else if (data && typeof data === "object") {
-            allVideos = sortNewestFirst(
-              Object.keys(data).map((k, idx) => ({ id: k, ...data[k], _rawIndex: idx }))
-            );
-          } else {
-            allVideos = [];
-          }
-        }
-      } catch (e) {
-        allVideos = [];
-      } finally {
-        isVideosLoaded = true;
-        renderVideos();
+      if (sData && typeof sData === "object") {
+        settings = {
+          ...settings,
+          ...sData,
+          botUsername: DEFAULT_BOT_USERNAME,
+          miniAppUrl: MINI_APP_URL,
+          interstitialBlockId: String(sData.interstitialBlockId || sData.adsgramBlockId || "").trim(),
+          rewardBlockId: String(sData.rewardBlockId || "").trim(),
+          defaultAdSequence: String(sData.defaultAdSequence || "auto_3").trim(),
+          adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
+          adSteps: parseInt(sData.adSteps, 10) || 3
+        };
+        safeStorageSet(CACHE_KEYS.settings, settings);
+        applySettingsUI();
       }
 
-      try {
-        const cRes = await fetch(`${FIREBASE_URL}/channels.json`);
-        if (cRes.ok) {
-          const cData = await cRes.json();
-          const cList = document.getElementById("channelList");
-          if (cData && typeof cData === "object") {
-            cList.innerHTML = Object.values(cData).map(ch => `
-              <div class="card" style="padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                <div>
-                  <div style="font-weight:700;">${ch.name || 'Channel'}</div>
-                  <div style="font-size:12px;color:var(--sub);">${ch.desc || ""}</div>
-                </div>
-                <button class="btn-watch" style="flex:none;padding:8px 14px;" onclick="openTargetLink('${String(ch.url || '').replace(/'/g, "\\'")}', false)">Join</button>
-              </div>
-            `).join("");
-          }
-        }
-      } catch (e) {}
+      if (Array.isArray(catData) && catData.length) {
+        categories = catData;
+        safeStorageSet(CACHE_KEYS.categories, categories);
+      } else if (catData && typeof catData === "object") {
+        categories = Object.values(catData);
+        safeStorageSet(CACHE_KEYS.categories, categories);
+      }
+      renderCategories();
+
+      if (Array.isArray(vData)) {
+        allVideos = sortNewestFirst(
+          vData
+            .map((item, idx) => item && typeof item === "object" ? { id: String(idx), ...item, _rawIndex: idx } : null)
+            .filter(Boolean)
+        );
+      } else if (vData && typeof vData === "object") {
+        allVideos = sortNewestFirst(
+          Object.keys(vData).map((k, idx) => ({ id: k, ...vData[k], _rawIndex: idx }))
+        );
+      } else {
+        allVideos = [];
+      }
+      safeStorageSet(CACHE_KEYS.videos, allVideos.slice(0, 120));
+      isVideosLoaded = true;
+      renderVideos();
+
+      if (cData && typeof cData === "object") {
+        safeStorageSet(CACHE_KEYS.channels, cData);
+        const cList = document.getElementById("channelList");
+        cList.innerHTML = Object.values(cData).map(ch => `
+          <div class="card" style="padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:700;">${ch.name || 'Channel'}</div>
+              <div style="font-size:12px;color:var(--sub);">${ch.desc || ""}</div>
+            </div>
+            <button class="btn-watch" style="flex:none;padding:8px 14px;" onclick="openTargetLink('${String(ch.url || '').replace(/'/g, "\'")}', false)">Join</button>
+          </div>
+        `).join("");
+      }
     }
 
     function toggleFav(id) {
@@ -2132,7 +2155,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script>
-    (function initLiveUsersAndBroadcastTracker() {
+    function initLiveUsersAndBroadcastTracker() {
       try {
         const tg = window.Telegram && window.Telegram.WebApp;
         if (tg && typeof tg.ready === "function") {
@@ -2210,7 +2233,12 @@
       } catch (err) {
         console.error("Broadcast / Live user tracker error:", err);
       }
-    })();
+    }
+    if (document.readyState === "complete") {
+      setTimeout(initLiveUsersAndBroadcastTracker, 400);
+    } else {
+      window.addEventListener("load", () => setTimeout(initLiveUsersAndBroadcastTracker, 400), { once: true });
+    }
   </script>
   <!-- ==================== END: MINI APP USER TRACKER & LIVE ONLINE COUNTER (bordcast-bot) ==================== -->
 </body>
