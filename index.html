@@ -405,16 +405,20 @@
       animation: spinRing 0.8s linear infinite;
     }
 
-    /* 3D Transparent Glass Video Card with 3D Frame Border (GPU-accelerated smooth scroll) */
+    /* 3D Transparent Glass Video Card with 3D Frame Border (65% Thumb / 35% Body Split) */
     .card {
       position: relative;
+      display: flex;
+      flex-direction: column;
       background: linear-gradient(155deg, rgba(16, 36, 76, 0.94), rgba(8, 17, 38, 0.96));
       border-radius: 20px;
       overflow: hidden;
       border: 1.5px solid var(--border);
       width: 100%;
+      aspect-ratio: 1 / 1.06;
+      min-height: 330px;
       content-visibility: auto;
-      contain-intrinsic-size: 315px;
+      contain-intrinsic-size: 360px;
       contain: layout style paint;
       transform: translateZ(0);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
@@ -463,11 +467,13 @@
       animation: sharedCardGlow 1.4s ease-in-out infinite;
     }
 
-    /* Thumbnail stays clear & untouched by glass blur/tint */
+    /* Thumbnail stays clear & untouched by glass blur/tint (65% of card height) */
     .thumb-wrap {
       position: relative;
       width: 100%;
-      height: 190px;
+      flex: 0 0 65%;
+      height: 65%;
+      min-height: 195px;
       background: #040917;
       overflow: hidden;
       border-bottom: 1px solid var(--border);
@@ -526,7 +532,33 @@
     .card-body {
       position: relative;
       z-index: 3;
-      padding: 14px;
+      flex: 1 1 35%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px 12px;
+      overflow: hidden;
+    }
+    .card-body .channel-sub {
+      margin-bottom: 3px;
+      font-size: 10.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-body .card-title {
+      margin-bottom: 6px;
+      padding: 5px 9px;
+      font-size: 13.5px;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-body .card-meta {
+      margin-bottom: 8px;
+      font-size: 11px;
     }
     .channel-sub {
       font-size: 11px;
