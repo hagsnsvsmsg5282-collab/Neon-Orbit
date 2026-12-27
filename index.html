@@ -1262,6 +1262,9 @@
       adEnabled: true,
       adSteps: 3,
       adsgramBlockId: "",
+      interstitialBlockId: "",
+      rewardBlockId: "",
+      defaultAdSequence: "auto_3",
       appTitle: "Viral Video",
       appBadge: "PRO",
       botUsername: DEFAULT_BOT_USERNAME,
@@ -1379,13 +1382,78 @@
       return getRemainingUnlockMs(video.id) > 0;
     }
 
+    const adControllersByBlock = {};
+
+    function getAdControllerForBlock(blockId) {
+      const cleanId = String(blockId || "").trim();
+      if (!cleanId) return null;
+      if (!window.Adsgram || typeof window.Adsgram.init !== "function") return null;
+      if (!adControllersByBlock[cleanId]) {
+        adControllersByBlock[cleanId] = window.Adsgram.init({ blockId: cleanId });
+      }
+      return adControllersByBlock[cleanId];
+    }
+
+    function resolveAdSequence(video, totalSteps) {
+      const steps = Math.max(1, parseInt(totalSteps, 10) || 1);
+      const vidSeq = video && video.adSequence ? String(video.adSequence) : "default";
+      const defSeq = settings && settings.defaultAdSequence ? String(settings.defaultAdSequence) : "auto_3";
+      const mode = (vidSeq && vidSeq !== "default") ? vidSeq : defSeq;
+
+      const mapByMode = {
+        auto_3: ["interstitial", "reward", "interstitial"],
+        auto: ["interstitial", "reward", "interstitial"],
+        int_rew: ["interstitial", "reward"],
+        rew_int: ["reward", "interstitial"],
+        int_int: ["interstitial", "interstitial"],
+        rew_rew: ["reward", "reward"],
+        interstitial: ["interstitial"],
+        reward: ["reward"]
+      };
+
+      let seq = mapByMode[mode];
+      if (!seq) {
+        if (steps === 3) {
+          seq = ["interstitial", "reward", "interstitial"];
+        } else {
+          seq = Array.from({ length: steps }, (_, i) => (i % 2 === 0 ? "interstitial" : "reward"));
+        }
+      }
+
+      if (seq.length < steps) {
+        const padded = seq.slice();
+        while (padded.length < steps) {
+          padded.push(padded[padded.length - 1] || "interstitial");
+        }
+        return padded;
+      }
+      return seq.slice(0, steps);
+    }
+
+    function getAdConfigForStep(video, stepNum, totalSteps) {
+      const seq = resolveAdSequence(video, totalSteps);
+      const type = seq[Math.max(0, stepNum - 1)] || "interstitial";
+      const intBlock = String(settings.interstitialBlockId || settings.adsgramBlockId || "").trim();
+      const rewBlock = String(settings.rewardBlockId || settings.adsgramBlockId || "").trim();
+
+      if (type === "reward") {
+        return {
+          type: "reward",
+          label: "REWARD",
+          blockId: rewBlock || intBlock
+        };
+      }
+      return {
+        type: "interstitial",
+        label: "INT",
+        blockId: intBlock || rewBlock
+      };
+    }
+
     function initAdController() {
       try {
-        if (settings.adsgramBlockId && window.Adsgram && typeof window.Adsgram.init === "function") {
-          AdController = window.Adsgram.init({ blockId: String(settings.adsgramBlockId) });
-        } else {
-          AdController = null;
-        }
+        const primaryBlock = String(settings.interstitialBlockId || settings.adsgramBlockId || settings.rewardBlockId || "").trim();
+        AdController = getAdControllerForBlock(primaryBlock);
       } catch (e) {
         AdController = null;
       }
@@ -1665,11 +1733,12 @@
 
     function triggerAdForStep(stepNum) {
       const totalSteps = activeStepsCount || 1;
-      document.getElementById("countdownNum").innerText = "AD";
+      const adCfg = getAdConfigForStep(activeVideo, stepNum, totalSteps);
+      document.getElementById("countdownNum").innerText = adCfg.label;
       document.getElementById("countdownLabel").innerText = "PLAYING";
-      document.getElementById("adModalTitle").innerText = `Ad ${stepNum} Playing...`;
-      document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} — Please watch the ad`;
-      document.getElementById("adChip").innerText = "AD PLAYING";
+      document.getElementById("adModalTitle").innerText = `${adCfg.label} Ad ${stepNum} Playing...`;
+      document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} (${adCfg.type.toUpperCase()}) — Please watch the ad`;
+      document.getElementById("adChip").innerText = `${adCfg.label} PLAYING`;
 
       const proceedAfterAd = (adSucceeded) => {
         if (flowCancelled) return;
@@ -1681,8 +1750,9 @@
         startPostAdWaitBeforeButton(stepNum);
       };
 
-      if (AdController && typeof AdController.show === "function") {
-        AdController.show()
+      const stepController = getAdControllerForBlock(adCfg.blockId) || AdController;
+      if (stepController && typeof stepController.show === "function") {
+        stepController.show()
           .then(() => proceedAfterAd(true))
           .catch(() => proceedAfterAd(false));
       } else {
@@ -1888,6 +1958,9 @@
               ...sData,
               botUsername: DEFAULT_BOT_USERNAME,
               miniAppUrl: MINI_APP_URL,
+              interstitialBlockId: String(sData.interstitialBlockId || sData.adsgramBlockId || "").trim(),
+              rewardBlockId: String(sData.rewardBlockId || "").trim(),
+              defaultAdSequence: String(sData.defaultAdSequence || "auto_3").trim(),
               adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
               adSteps: parseInt(sData.adSteps, 10) || 3
             };
