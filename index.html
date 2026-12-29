@@ -76,8 +76,11 @@
         radial-gradient(circle at 86% 20%, rgba(30, 58, 138, 0.12), transparent 44%),
         var(--bg);
     }
-    body { padding-bottom: 88px; }
+    body {
+      padding-bottom: 88px;
+    }
 
+    /* Error Toast */
     .error-toast {
       position: fixed;
       top: 14px;
@@ -85,6 +88,7 @@
       transform: translateX(-50%);
       background: rgba(153, 27, 27, 0.85);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: #fff;
       padding: 10px 18px;
       border-radius: 14px;
@@ -98,6 +102,7 @@
     }
     .error-toast.show { display: block; }
 
+    /* Header */
     .header {
       position: sticky;
       top: 0;
@@ -105,6 +110,7 @@
       width: 100%;
       background: var(--card);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       transform: translateZ(0);
       display: flex;
       align-items: center;
@@ -113,25 +119,40 @@
       border-bottom: 1px solid var(--border);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--rim-3d);
     }
-    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .badge {
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.82), rgba(23, 37, 84, 0.9));
+      backdrop-filter: blur(10px);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
       padding: 3px 9px;
       border-radius: 8px;
       border: 1px solid rgba(191, 219, 254, 0.42);
+      box-shadow: 0 6px 16px rgba(23, 37, 84, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
     .icon-btn {
       background: var(--glass-gloss), var(--glass-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 11px;
       color: var(--text);
       font-size: 17px;
       cursor: pointer;
       padding: 6px 9px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3), inset 0 1px 1px var(--rim-3d);
+      transition: transform 0.16s ease;
     }
+    .icon-btn:active {
+      transform: translateY(1px) scale(0.95);
+    }
+
+    /* Live Active User Badge */
     .live-badge {
       display: inline-flex;
       align-items: center;
@@ -142,169 +163,887 @@
       font-weight: 800;
       color: #4ade80;
       background: linear-gradient(135deg, rgba(22, 163, 74, 0.24), rgba(16, 185, 129, 0.14));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(74, 222, 128, 0.55);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.35);
       white-space: nowrap;
     }
+    body.light .live-badge {
+      color: #15803d;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(22, 163, 74, 0.12));
+      border-color: rgba(21, 128, 61, 0.45);
+    }
     .live-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #4ade80;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
       animation: livePulse 1.4s ease-in-out infinite;
+    }
+    body.light .live-dot {
+      background: #16a34a;
+      box-shadow: 0 0 6px rgba(22, 163, 74, 0.7);
     }
     @keyframes livePulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.25); opacity: 0.55; }
     }
+
+
+    /* Drawer Menu */
     .drawer {
-      position: fixed; top: 0; left: -268px; width: 258px; height: 100%;
-      background: var(--card); backdrop-filter: blur(26px); z-index: 100;
-      padding: 20px; transition: left 0.25s ease; border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: -268px;
+      width: 258px;
+      height: 100%;
+      background: var(--card);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      z-index: 100;
+      padding: 20px;
+      transition: left 0.25s ease;
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow-3d);
     }
     .drawer.open { left: 0; }
     .overlay {
-      position: fixed; inset: 0; background: rgba(2, 6, 18, 0.65);
-      z-index: 90; display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display: none;
     }
     .overlay.show { display: block; }
-    .search-box { padding: 10px 15px; display: none; width: 100%; }
+
+    /* Search Bar */
+    .search-box {
+      padding: 10px 15px;
+      display: none;
+      width: 100%;
+    }
     .search-box.show { display: block; }
     .search-box input {
-      width: 100%; padding: 11px 14px; border-radius: 13px;
-      border: 1px solid var(--border); background: var(--glass-gloss), var(--card);
-      color: var(--text); font-size: 14px; outline: none;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--glass-gloss), var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      box-shadow: var(--shadow-3d);
     }
-    .cats { display: flex; gap: 9px; overflow-x: auto; padding: 12px 15px; scrollbar-width: none; }
+    .search-box input:focus {
+      border-color: rgba(147, 197, 253, 0.75);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24), var(--shadow-3d);
+    }
+
+    /* 3D Transparent Glass Categories */
+    .cats {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 12px 15px;
+      width: 100%;
+      scrollbar-width: none;
+    }
     .cats::-webkit-scrollbar { display: none; }
     .cat-btn {
-      padding: 8px 15px; border-radius: 14px; border: 1px solid var(--border);
-      background: var(--glass-gloss), var(--card); color: var(--sub);
-      font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      padding: 8px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--glass-gloss), var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.34),
+        inset 0 1px 1px var(--rim-3d),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+    .cat-btn:active {
+      transform: translateY(1px) scale(0.97);
     }
     .cat-btn.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.62), rgba(23, 37, 84, 0.78));
-      color: #fff; border-color: rgba(191, 219, 254, 0.52);
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.62), rgba(23, 37, 84, 0.78)),
+        var(--glass-gloss);
+      color: #fff;
+      border-color: rgba(191, 219, 254, 0.52);
+      box-shadow:
+        0 10px 24px rgba(23, 37, 84, 0.48),
+        0 0 18px rgba(59, 130, 246, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.48);
     }
-    .count-bar { padding: 0 15px 10px; font-size: 13px; color: var(--sub); display: flex; justify-content: space-between; }
-    .bot-alert-wrap { padding: 0 15px 13px; width: 100%; }
+
+    .count-bar {
+      padding: 0 15px 10px;
+      font-size: 13px;
+      color: var(--sub);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 3D Glass Bot Notification Bar */
+    .bot-alert-wrap {
+      padding: 0 15px 13px;
+      width: 100%;
+    }
     .bot-alert-bar {
-      background: var(--glass-gloss), var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 12px 14px; display: flex; align-items: center;
-      justify-content: space-between; gap: 10px; box-shadow: var(--shadow-3d);
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.26), transparent 48%),
+        var(--glass-gloss),
+        var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-3d);
     }
-    .bot-alert-copy { font-size: 12px; color: var(--text); line-height: 1.35; }
-    .bot-alert-copy strong { display: block; color: #93c5fd; margin-bottom: 2px; }
-    .bot-alert-copy span { color: var(--sub); font-size: 11px; }
+    .bot-alert-copy {
+      position: relative;
+      z-index: 2;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .bot-alert-copy strong {
+      display: block;
+      color: #93c5fd;
+      margin-bottom: 2px;
+    }
+    body.light .bot-alert-copy strong {
+      color: #1e3a8a;
+    }
+    .bot-alert-copy span {
+      color: var(--sub);
+      font-size: 11px;
+    }
     .bot-alert-btn {
+      position: relative;
+      z-index: 2;
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(23, 37, 84, 0.9));
-      color: #fff; text-decoration: none; font-size: 12px; font-weight: 800;
-      padding: 9px 13px; border-radius: 12px; white-space: nowrap; flex-shrink: 0;
+      backdrop-filter: blur(10px);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(191, 219, 254, 0.42);
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow:
+        0 8px 20px rgba(23, 37, 84, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 0 15px; width: 100%; }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 0 15px;
+      width: 100%;
+    }
     @media (min-width: 768px) {
-      .grid { grid-template-columns: repeat(2, 1fr); max-width: 960px; margin: 0 auto; }
-      .cats, .count-bar, .bot-alert-wrap, .search-box { max-width: 960px; margin-left: auto; margin-right: auto; }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .cats, .count-bar, .bot-alert-wrap, .search-box {
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+      }
     }
+
     .feed-loader {
-      background: var(--glass-gloss), var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 28px 18px; text-align: center; color: var(--sub);
-      font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: var(--glass-gloss), var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-3d);
     }
     .mini-spinner {
-      width: 26px; height: 26px; border-radius: 50%;
-      border: 3px solid rgba(147, 197, 253, 0.24); border-top-color: #60a5fa;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(147, 197, 253, 0.24);
+      border-top-color: #60a5fa;
       animation: spinRing 0.8s linear infinite;
     }
+
+    /* 3D Transparent Glass Video Card with 3D Frame Border (65% Thumb / 35% Body Split, No Text Clipping) */
     .card {
-      position: relative; display: flex; flex-direction: column;
+      position: relative;
+      display: flex;
+      flex-direction: column;
       background: linear-gradient(155deg, rgba(16, 36, 76, 0.94), rgba(8, 17, 38, 0.96));
-      border-radius: 20px; overflow: hidden; border: 1.5px solid var(--border);
-      min-height: 365px; content-visibility: auto; contain-intrinsic-size: 390px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      width: 100%;
+      min-height: 365px;
+      content-visibility: auto;
+      contain-intrinsic-size: 390px;
+      contain: layout style paint;
+      transform: translateZ(0);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    body.light .card { background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(226, 238, 255, 0.96)); }
-    .card.highlight { border-color: #93c5fd; }
-    .thumb-wrap { position: relative; width: 100%; height: 228px; background: #040917; overflow: hidden; }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cat-tag, .new-tag {
-      position: absolute; top: 10px; z-index: 3; font-size: 10px; font-weight: 800;
-      padding: 4px 10px; border-radius: 9px;
+    body.light .card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(226, 238, 255, 0.96));
+      box-shadow: 0 8px 20px rgba(23, 37, 84, 0.12);
     }
-    .cat-tag { left: 10px; background: rgba(23, 37, 84, 0.75); color: #fff; }
-    .new-tag { right: 10px; background: rgba(34, 197, 94, 0.28); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.7); }
-    .card-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px 13px; gap: 6px; }
-    .channel-sub { font-size: 11px; color: #93c5fd; font-weight: 700; }
-    .card-title { font-size: 13.5px; font-weight: 700; padding: 7px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(147, 197, 253, 0.2); }
-    .card-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--sub); }
-    .unl-timer { color: #4ade80; font-weight: 700; }
-    .card-actions { display: flex; gap: 8px; align-items: center; }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--glass-gloss);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Strong Highlight & Glow for Shared Post Link */
+    @keyframes sharedCardGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 0 2.5px #60a5fa,
+          0 0 30px rgba(96, 165, 250, 0.82),
+          0 0 58px rgba(37, 99, 235, 0.58),
+          inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55);
+        transform: translateY(-3px) scale(1.012);
+      }
+      50% {
+        box-shadow:
+          0 0 0 3.5px #bfdbfe,
+          0 0 40px rgba(59, 130, 246, 0.92),
+          0 0 74px rgba(29, 78, 216, 0.68),
+          inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65);
+        transform: translateY(-4px) scale(1.018);
+      }
+    }
+
+    .card.highlight {
+      border-color: #93c5fd;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(59, 130, 246, 0.35), transparent 46%),
+        radial-gradient(circle at 86% 88%, rgba(23, 37, 84, 0.32), transparent 48%),
+        var(--card);
+      animation: sharedCardGlow 1.4s ease-in-out infinite;
+    }
+
+    /* Thumbnail stays clear & untouched by glass blur/tint (~65% visual share) */
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      flex: 0 0 auto;
+      height: 228px;
+      background: #040917;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cat-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 3;
+      background: rgba(23, 37, 84, 0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(191, 219, 254, 0.4);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    /* 3D Green Glass NEW Tag */
+    .new-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.38), rgba(16, 185, 129, 0.22));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.75);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 9px;
+      letter-spacing: 0.7px;
+      text-shadow: 0 0 12px rgba(74, 222, 128, 0.65);
+      box-shadow:
+        0 6px 18px rgba(16, 185, 129, 0.36),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    body.light .new-tag {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.26), rgba(22, 163, 74, 0.16));
+      color: #15803d;
+      border-color: rgba(21, 128, 61, 0.65);
+      text-shadow: none;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 3;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px 13px;
+      gap: 6px;
+      overflow: visible;
+    }
+    .card-body .channel-sub {
+      margin-bottom: 0;
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    .card-body .card-title {
+      margin-bottom: 0;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      line-height: 1.38;
+      white-space: normal;
+      overflow: visible;
+      word-break: break-word;
+    }
+    .card-body .card-meta {
+      margin-bottom: 2px;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    .channel-sub {
+      font-size: 11px;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    body.light .channel-sub {
+      color: #1e3a8a;
+    }
+
+    /* Transparent 3D Glass Background for Video Card Title */
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 9px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--glass-gloss), rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(147, 197, 253, 0.2);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 var(--rim-3d);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 12px;
+    }
+    .unl-timer {
+      color: #4ade80;
+      font-weight: 700;
+    }
+    body.light .unl-timer {
+      color: #15803d;
+    }
+
+    /* 3D Transparent Action Buttons (Unlock / Watch, Like, Share) */
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
     .btn-watch {
-      flex: 1; min-height: 46px; padding: 12px 14px; border-radius: 12px;
+      flex: 1;
+      min-height: 46px;
+      padding: 12px 14px;
       border: 1px solid rgba(191, 219, 254, 0.42);
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.68), rgba(23, 37, 84, 0.82));
-      color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.68), rgba(23, 37, 84, 0.82)),
+        var(--glass-gloss);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow:
+        0 8px 20px rgba(23, 37, 84, 0.42),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease;
+    }
+    .btn-watch:active {
+      transform: translateY(1.5px) scale(0.98);
     }
     .btn-icon-action {
-      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--glass-surface); color: var(--text); cursor: pointer; font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-gloss), var(--glass-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow:
+        0 7px 15px rgba(0, 0, 0, 0.3),
+        inset 0 1.5px 1px var(--rim-3d),
+        inset 0 -2px 2px rgba(0, 0, 0, 0.3);
+      transition: transform 0.16s ease;
     }
-    .btn-fav.saved { color: #93c5fd; border-color: rgba(147, 197, 253, 0.72); }
+    .btn-icon-action:active {
+      transform: translateY(1.5px) scale(0.95);
+    }
+    .btn-fav.saved {
+      color: #93c5fd;
+      border-color: rgba(147, 197, 253, 0.72);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.52), rgba(23, 37, 84, 0.48));
+      box-shadow:
+        0 8px 18px rgba(29, 78, 216, 0.35),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    /* 3D Glass Modal & Countdown Ad Animation */
     .modal {
-      position: fixed; inset: 0; background: rgba(2, 6, 18, 0.72);
-      backdrop-filter: blur(10px); z-index: 200; display: none;
-      align-items: center; justify-content: center; padding: 20px;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
     .modal.show { display: flex; }
     .modal-box {
-      background: var(--card); backdrop-filter: blur(26px); border: 1.5px solid var(--border);
-      border-radius: 24px; padding: 24px 20px; width: 100%; max-width: 345px; text-align: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.28), transparent 46%),
+        radial-gradient(circle at 88% 90%, rgba(23, 37, 84, 0.26), transparent 48%),
+        var(--card);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 345px;
+      text-align: center;
       box-shadow: var(--shadow-3d);
     }
-    #botNotifyPopupModal { z-index: 320; }
-    .notify-start-btn, .modal-btn, .next-step-btn {
-      display: block; width: 100%; padding: 12px; margin-top: 12px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(23, 37, 84, 0.9));
-      color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; border: 1px solid rgba(191, 219, 254, 0.42); cursor: pointer;
+
+    /* Entry Notification Popup */
+    #botNotifyPopupModal {
+      z-index: 320;
     }
-    .next-step-btn { display: none; }
-    .next-step-btn.show { display: block; }
-    .notify-later-btn { margin-top: 10px; width: 100%; padding: 9px; border-radius: 11px; border: 1px solid var(--border); background: transparent; color: var(--sub); cursor: pointer; }
-    .dots-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
-    .dot-pill { width: 8px; height: 8px; border-radius: 999px; background: rgba(147, 197, 253, 0.28); }
-    .dot-pill.active { width: 22px; background: #60a5fa; }
-    .dot-pill.done { background: #22c55e; }
-    .ring-loader-wrap { position: relative; width: 84px; height: 84px; margin: 8px auto 14px; display: flex; align-items: center; justify-content: center; }
-    .ring-spinner { position: absolute; inset: 0; border-radius: 50%; border: 4px solid rgba(147, 197, 253, 0.22); border-top-color: #60a5fa; animation: spinRing 0.9s linear infinite; }
-    .ring-spinner.paused { animation-play-state: paused; border-top-color: #22c55e; }
-    @keyframes spinRing { to { transform: rotate(360deg); } }
-    .ring-center { width: 56px; height: 56px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .countdown-num { font-size: 18px; font-weight: 800; }
-    .countdown-sub { font-size: 9px; color: var(--sub); }
-    .status-chip { display: inline-block; padding: 6px 14px; border-radius: 10px; font-size: 11px; font-weight: 800; background: rgba(37, 99, 235, 0.25); margin: 10px 0 12px; }
-    .helpful-banner { background: rgba(23, 37, 84, 0.28); border: 1px solid var(--border); border-radius: 11px; padding: 9px 12px; font-size: 12px; }
-    .share-link-box { width: 100%; padding: 10px; border-radius: 11px; border: 1px solid var(--border); font-size: 12px; margin-top: 10px; text-align: left; word-break: break-all; }
+    .notify-popup-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(23, 37, 84, 0.32));
+      border: 1px solid rgba(191, 219, 254, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 10px 24px rgba(23, 37, 84, 0.35), inset 0 1px 1px var(--rim-3d);
+    }
+    .notify-popup-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .notify-popup-desc {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .notify-start-btn {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(23, 37, 84, 0.9));
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      border: 1px solid rgba(191, 219, 254, 0.42);
+      box-shadow: 0 10px 24px rgba(23, 37, 84, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .notify-later-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--glass-gloss), var(--glass-surface);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dots-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .dot-pill {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(147, 197, 253, 0.28);
+      transition: all 0.25s ease;
+    }
+    .dot-pill.active {
+      width: 22px;
+      background: #60a5fa;
+    }
+    .dot-pill.done {
+      background: #22c55e;
+    }
+
+    .ring-loader-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin: 8px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-spinner {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 4px solid rgba(147, 197, 253, 0.22);
+      border-top-color: #60a5fa;
+      border-right-color: #bfdbfe;
+      animation: spinRing 0.9s linear infinite;
+    }
+    .ring-spinner.paused {
+      animation-play-state: paused;
+      border-top-color: #22c55e;
+      border-right-color: #22c55e;
+    }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    .ring-center {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--glass-gloss), var(--glass-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      box-shadow: inset 0 1px 1px var(--rim-3d);
+    }
+    .countdown-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .countdown-sub {
+      font-size: 9px;
+      color: var(--sub);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .ad-status-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .ad-status-sub {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 14px;
+    }
+    .status-chip {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: rgba(37, 99, 235, 0.25);
+      color: #bfdbfe;
+      border: 1px solid rgba(147, 197, 253, 0.42);
+      margin-bottom: 14px;
+    }
+    body.light .status-chip {
+      color: #1e3a8a;
+    }
+    .helpful-banner {
+      background: rgba(23, 37, 84, 0.28);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .next-step-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border: 1px solid rgba(191, 219, 254, 0.42);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(23, 37, 84, 0.9));
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 8px 20px rgba(23, 37, 84, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .next-step-btn.show {
+      display: block;
+    }
+
+    .step-badge {
+      background: rgba(37, 99, 235, 0.26);
+      color: #bfdbfe;
+      border: 1px solid rgba(147, 197, 253, 0.42);
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    body.light .step-badge {
+      color: #1e3a8a;
+    }
+    .modal-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border: 1px solid rgba(191, 219, 254, 0.35);
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.74), rgba(23, 37, 84, 0.88));
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(23, 37, 84, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+    .share-link-box {
+      width: 100%;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--glass-gloss), var(--glass-surface);
+      color: var(--text);
+      font-size: 12px;
+      margin-top: 10px;
+      text-align: left;
+      word-break: break-all;
+      white-space: pre-line;
+      line-height: 1.45;
+    }
+
+    /* Sections */
     .section { display: none; padding: 15px; width: 100%; }
     .section.active { display: block; }
-    .profile-card { background: var(--card); padding: 20px; border-radius: 22px; text-align: center; border: 1.5px solid var(--border); max-width: 500px; margin: 0 auto; }
-    .avatar { width: 72px; height: 72px; border-radius: 22px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; margin: 0 auto 10px; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
-    .stat-box { background: var(--glass-surface); padding: 10px; border-radius: 14px; border: 1px solid var(--border); }
-    .stat-num { font-size: 18px; font-weight: 800; color: #93c5fd; }
-    .action-list button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass-surface); color: var(--text); font-weight: 600; cursor: pointer; text-align: left; }
-    .bottom-nav {
-      position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 960px; margin: 0 auto;
-      background: var(--card); backdrop-filter: blur(12px); display: flex; justify-content: space-around;
-      padding: 8px 6px; border-radius: 20px; border: 1.5px solid var(--border); z-index: 50;
+    .profile-card {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.25), transparent 46%),
+        var(--glass-gloss),
+        var(--card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      padding: 20px;
+      border-radius: 22px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      max-width: 500px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-3d);
     }
-    .nav-item { background: transparent; border: none; color: var(--sub); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; padding: 4px 2px; border-radius: 14px; }
-    .nav-item.active { color: #fff; font-weight: 700; background: rgba(37, 99, 235, 0.52); }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.78), rgba(23, 37, 84, 0.9));
+      border: 1.5px solid rgba(191, 219, 254, 0.45);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: bold;
+      margin: 0 auto 10px;
+      box-shadow: 0 10px 24px rgba(23, 37, 84, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat-box {
+      background: var(--glass-gloss), var(--glass-surface);
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 1px var(--rim-3d);
+    }
+    .stat-num { font-size: 18px; font-weight: 800; color: #93c5fd; }
+    body.light .stat-num { color: #1e3a8a; }
+    .stat-lbl { font-size: 11px; color: var(--sub); }
+    .action-list button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--glass-gloss), var(--glass-surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25), inset 0 1px 1px var(--rim-3d);
+    }
+
+    /* 3D Transparent Glass Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      width: calc(100% - 24px);
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--glass-gloss), var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform: translateZ(0);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-3d);
+      z-index: 50;
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--sub);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      flex: 1;
+      padding: 4px 2px;
+      border-radius: 14px;
+      transition: all 0.2s ease;
+    }
+    .nav-item.active {
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.52), rgba(23, 37, 84, 0.48));
+      box-shadow: inset 0 1px 1px var(--rim-3d), 0 4px 12px rgba(23, 37, 84, 0.35);
+    }
+    body.light .nav-item.active {
+      color: #172554;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .nav-icon { font-size: 18px; }
   </style>
 </head>
 <body>
+
+  <!-- Error Toast -->
   <div class="error-toast" id="errorToast">Ad failed. Please try again.</div>
+
+  <!-- Drawer -->
   <div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
   <div class="drawer" id="drawer">
     <h3 style="margin-bottom:15px;" id="drawerTitle">MINI APP PRO</h3>
-    <button onclick="toggleTheme()" style="width:100%;padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--glass-surface);color:var(--text);cursor:pointer;">🌓 Switch Dark / Light Theme</button>
-    <p style="margin-top:20px;font-size:12px;color:var(--sub);">Version 3.0 • CPM Optimized</p>
+    <button onclick="toggleTheme()" style="width:100%;padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--glass-gloss),var(--glass-surface);color:var(--text);cursor:pointer;">
+      🌓 Switch Dark / Light Theme
+    </button>
+    <p style="margin-top:20px;font-size:12px;color:var(--sub);">Version 2.9 • Firebase Connected</p>
   </div>
 
+  <!-- Header -->
   <div class="header">
     <div class="header-left">
       <button class="icon-btn" onclick="toggleDrawer()">☰</button>
@@ -312,39 +1051,80 @@
       <span class="badge" id="headerBadge">PRO</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <div class="live-badge" id="liveUserBadge"><span class="live-dot"></span><span id="liveUserCount">1</span></div>
+      <div class="live-badge" id="liveUserBadge" title="Live active users">
+        <span class="live-dot"></span>
+        <span id="liveUserCount">1</span>
+      </div>
       <button class="icon-btn" onclick="toggleSearch()">🔍</button>
       <button class="icon-btn" onclick="switchTab('profile')">👤</button>
     </div>
   </div>
 
+  <!-- Search -->
   <div class="search-box" id="searchBox">
     <input type="text" id="searchInput" placeholder="Search videos..." oninput="debouncedRenderVideos()" />
   </div>
 
+  <!-- TAB 1: HOME -->
   <div class="section active" id="tab-home" style="padding:0;">
     <div class="cats" id="catList"></div>
-    <div class="count-bar"><span>Videos</span><span id="videoCount">0</span></div>
+    <div class="count-bar">
+      <span>Videos</span>
+      <span id="videoCount">0</span>
+    </div>
+
+    <!-- ==================== START: BOT NOTIFICATION BUTTON ==================== -->
     <div class="bot-alert-wrap">
       <div class="bot-alert-bar" id="botAlertBar">
         <div class="bot-alert-copy">
           <strong>নতুন ভিডিও নোটিফিকেশন চান?</strong>
           <span>বটে গিয়ে Start চাপলে সব আপডেট পাবেন।</span>
         </div>
-        <a href="https://t.me/NeonOrbitgameBot?start=miniapp_user" target="_blank" class="bot-alert-btn" onclick="markBotPopupSeen()">🔔 Start Bot</a>
+        <a
+          href="https://t.me/NeonOrbitgameBot?start=miniapp_user"
+          target="_blank"
+          class="bot-alert-btn"
+          onclick="markBotPopupSeen()"
+        >
+          🔔 Start Bot
+        </a>
       </div>
     </div>
-    <div class="grid" id="videoGrid"><div class="feed-loader"><div class="mini-spinner"></div><span>Loading videos...</span></div></div>
+    <!-- ==================== END: BOT NOTIFICATION BUTTON ==================== -->
+
+    <div class="grid" id="videoGrid">
+      <div class="feed-loader">
+        <div class="mini-spinner"></div>
+        <span>Loading videos...</span>
+      </div>
+    </div>
   </div>
 
-  <div class="section" id="tab-favorites"><h3 style="margin-bottom:12px;">❤️ Saved Favorites</h3><div class="grid" id="favGrid" style="padding:0;"></div></div>
+  <!-- TAB 2: FAVORITES -->
+  <div class="section" id="tab-favorites">
+    <h3 style="margin-bottom:12px;">❤️ Saved Favorites</h3>
+    <div class="grid" id="favGrid" style="padding:0;"></div>
+  </div>
+
+  <!-- TAB 3: TUTORIAL -->
   <div class="section" id="tab-tutorial">
     <div class="profile-card">
       <h3>📺 How to Unlock & Watch</h3>
-      <p id="tutorialContent" style="font-size:13px;color:var(--sub);margin:10px 0;white-space:pre-line;"></p>
+      <p id="tutorialContent" style="font-size:13px;color:var(--sub);margin:10px 0;white-space:pre-line;">
+        1. Select any video from the Home feed.
+        2. Wait 3s for ad load, watch ad, then click the next step button.
+        3. Unlocked link stays active for 3 minutes, then expires automatically.
+      </p>
     </div>
   </div>
-  <div class="section" id="tab-channels"><h3 style="margin-bottom:12px;">📢 Official Channels</h3><div id="channelList"></div></div>
+
+  <!-- TAB 4: CHANNELS -->
+  <div class="section" id="tab-channels">
+    <h3 style="margin-bottom:12px;">📢 Official Channels</h3>
+    <div id="channelList"></div>
+  </div>
+
+  <!-- TAB 5: PROFILE -->
   <div class="section" id="tab-profile">
     <div class="profile-card">
       <div class="avatar" id="uAvatar">U</div>
@@ -363,48 +1143,69 @@
     </div>
   </div>
 
+  <!-- ==================== START: ENTRY NOTIFICATION POPUP ==================== -->
   <div class="modal" id="botNotifyPopupModal" onclick="handleNotifyBackdropClick(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div style="font-size:32px;margin-bottom:8px;">🔔</div>
-      <div style="font-size:17px;font-weight:800;margin-bottom:8px;">নতুন ভিডিওর নোটিফিকেশন চান?</div>
-      <div style="font-size:13px;color:var(--sub);margin-bottom:14px;">আপনি কি নতুন ভিডিওর নোটিফিকেশন পেতে চান? পেতে হলে <strong>স্টার্ট বট</strong> ক্লিক করে ওকে করুন।</div>
-      <a href="https://t.me/NeonOrbitgameBot?start=from_miniapp" target="_blank" class="notify-start-btn" onclick="openBotForNotifications(event, this.href)">🚀 স্টার্ট বট</a>
-      <button type="button" class="notify-later-btn" onclick="closeBotNotifyPopup()">পরে দেখব</button>
+      <div class="notify-popup-icon">🔔</div>
+      <div class="notify-popup-title">নতুন ভিডিওর নোটিফিকেশন চান?</div>
+      <div class="notify-popup-desc">
+        আপনি কি নতুন ভিডিওর নোটিফিকেশন পেতে চান? পেতে হলে <strong>স্টার্ট বট</strong> ক্লিক করে ওকে করুন।
+      </div>
+      <a
+        href="https://t.me/NeonOrbitgameBot?start=from_miniapp"
+        target="_blank"
+        class="notify-start-btn"
+        onclick="openBotForNotifications(event, this.href)"
+      >
+        🚀 স্টার্ট বট
+      </a>
+      <button type="button" class="notify-later-btn" onclick="closeBotNotifyPopup()">
+        পরে দেখব
+      </button>
     </div>
   </div>
+  <!-- ==================== END: ENTRY NOTIFICATION POPUP ==================== -->
 
+  <!-- Countdown & Manual Next Step Ad Modal -->
   <div class="modal" id="unlockModal">
     <div class="modal-box">
       <div class="dots-row" id="stepDots"></div>
       <div class="ring-loader-wrap">
         <div class="ring-spinner" id="ringSpinner"></div>
-        <div class="ring-center"><span class="countdown-num" id="countdownNum">3s</span><span class="countdown-sub" id="countdownLabel">WAIT</span></div>
+        <div class="ring-center">
+          <span class="countdown-num" id="countdownNum">3s</span>
+          <span class="countdown-sub" id="countdownLabel">WAIT</span>
+        </div>
       </div>
-      <div style="font-size:16px;font-weight:700;" id="adModalTitle">Loading Ad...</div>
-      <div style="font-size:12px;color:var(--sub);margin-top:4px;" id="adModalSub">Step 1 of 2</div>
+      <div class="ad-status-title" id="adModalTitle">Loading Ad...</div>
+      <div class="ad-status-sub" id="adModalSub">Step 1 of 3 — অ্যাড লোড হচ্ছে</div>
       <div class="status-chip" id="adChip">PREPARING</div>
       <div class="helpful-banner">💡 এই বিজ্ঞাপনটি আপনার কাজে আসতে পারে</div>
-      <button class="next-step-btn" id="nextStepBtn" onclick="onManualNextStepClick()">▶ Next Step</button>
+      <button class="next-step-btn" id="nextStepBtn" onclick="onManualNextStepClick()">▶ Start Step 2</button>
       <button onclick="cancelUnlockFlow()" style="margin-top:14px;background:none;border:none;color:var(--sub);font-size:12px;cursor:pointer;">Cancel</button>
     </div>
   </div>
 
+  <!-- Single Post Share Modal -->
   <div class="modal" id="shareModal">
     <div class="modal-box">
+      <span class="step-badge">🔗 Share Post</span>
       <h3 id="sharePostTitle" style="margin-bottom:6px;font-size:15px;">Post Title</h3>
+      <p style="font-size:12px;color:var(--sub);">লিংক কপি করুন অথবা সরাসরি Telegram-এ পাঠান:</p>
       <div class="share-link-box" id="shareLinkText"></div>
       <button class="modal-btn" onclick="copyPostShareLink()">📋 Copy Share Link</button>
-      <button class="modal-btn" onclick="sendPostToTelegram()">✈️ Share on Telegram</button>
+      <button class="modal-btn" style="margin-top:8px;" onclick="sendPostToTelegram()">✈️ Share on Telegram</button>
       <button onclick="closeShareModal()" style="margin-top:12px;background:none;border:none;color:var(--sub);font-size:12px;cursor:pointer;">Close</button>
     </div>
   </div>
 
+  <!-- Bottom Navigation -->
   <div class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('home', this)">🏠<span>Home</span></button>
-    <button class="nav-item" onclick="switchTab('favorites', this)">❤️<span>Favorites</span></button>
-    <button class="nav-item" onclick="switchTab('tutorial', this)">🎬<span>Tutorial</span></button>
-    <button class="nav-item" onclick="switchTab('channels', this)">📢<span>Channels</span></button>
-    <button class="nav-item" onclick="switchTab('profile', this)">👤<span>Profile</span></button>
+    <button class="nav-item active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" onclick="switchTab('favorites', this)"><span class="nav-icon">❤️</span>Favorites</button>
+    <button class="nav-item" onclick="switchTab('tutorial', this)"><span class="nav-icon">🎬</span>Tutorial</button>
+    <button class="nav-item" onclick="switchTab('channels', this)"><span class="nav-icon">📢</span>Channels</button>
+    <button class="nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span>Profile</button>
   </div>
 
   <script>
@@ -413,15 +1214,16 @@
     const MINI_APP_URL = "https://hagsnsvsmsg5282-collab.github.io/Neon-Orbit/";
     const PRE_AD_SECONDS = 3;
     const POST_AD_SECONDS = 2;
-    const UNLOCK_DURATION_MS = 5 * 60 * 1000;
-    const AD_COOLDOWN_MS = 45 * 1000;
+    const UNLOCK_DURATION_MS = 3 * 60 * 1000;
+    const AD_COOLDOWN_MS = 25 * 1000;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
-
-    const startParamRaw = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
-      || new URLSearchParams(window.location.search).get("tgWebAppStartParam")
-      || "direct";
+    try {
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+    } catch (e) {}
 
     const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
       ? tg.initDataUnsafe.user
@@ -431,290 +1233,270 @@
     document.getElementById("uId").innerText = "ID: " + user.id;
     document.getElementById("uAvatar").innerText = (user.first_name || "G").charAt(0).toUpperCase();
 
-    const BOT_POPUP_SEEN_KEY = "bot_notify_popup_seen_v2_" + String(user.id || "guest");
+    const BOT_POPUP_SEEN_KEY = "bot_notify_popup_seen_v1_" + String(user.id || "guest");
+
     function hasSeenBotPopup() {
-      try { return localStorage.getItem(BOT_POPUP_SEEN_KEY) === "1"; } catch (e) { return false; }
+      try {
+        return localStorage.getItem(BOT_POPUP_SEEN_KEY) === "1" || localStorage.getItem("bot_notify_started_click") === "1";
+      } catch (e) {
+        return false;
+      }
     }
+
     function markBotPopupSeen() {
-      try { localStorage.setItem(BOT_POPUP_SEEN_KEY, "1"); } catch (e) {}
+      try {
+        localStorage.setItem(BOT_POPUP_SEEN_KEY, "1");
+        localStorage.setItem("bot_notify_started_click", "1");
+      } catch (e) {}
     }
+
     function closeBotNotifyPopup() {
       markBotPopupSeen();
-      document.getElementById("botNotifyPopupModal")?.classList.remove("show");
+      const modal = document.getElementById("botNotifyPopupModal");
+      if (modal) modal.classList.remove("show");
     }
+
     function handleNotifyBackdropClick(e) {
-      if (e && e.target && e.target.id === "botNotifyPopupModal") closeBotNotifyPopup();
+      if (e && e.target && e.target.id === "botNotifyPopupModal") {
+        closeBotNotifyPopup();
+      }
     }
+
     function openBotForNotifications(ev, url) {
       markBotPopupSeen();
-      document.getElementById("botNotifyPopupModal")?.classList.remove("show");
+      const modal = document.getElementById("botNotifyPopupModal");
+      if (modal) modal.classList.remove("show");
+
       const botUrl = url || `https://t.me/${getCleanBotUsername()}?start=from_miniapp`;
       if (tg && typeof tg.openTelegramLink === "function") {
         if (ev) ev.preventDefault();
         tg.openTelegramLink(botUrl);
       }
     }
+
     function showEntryBotPopupIfNeeded() {
-      if (hasSeenBotPopup()) return;
-      setTimeout(() => {
+      try {
         if (hasSeenBotPopup()) return;
-        const unlockOpen = document.getElementById("unlockModal")?.classList.contains("show");
-        const shareOpen = document.getElementById("shareModal")?.classList.contains("show");
-        if (unlockOpen || shareOpen) return;
-        document.getElementById("botNotifyPopupModal")?.classList.add("show");
-      }, 900);
+        setTimeout(() => {
+          if (hasSeenBotPopup()) return;
+          const unlockOpen = document.getElementById("unlockModal")?.classList.contains("show");
+          const shareOpen = document.getElementById("shareModal")?.classList.contains("show");
+          if (unlockOpen || shareOpen) return;
+          const popup = document.getElementById("botNotifyPopupModal");
+          if (popup) {
+            popup.classList.add("show");
+          }
+        }, 700);
+      } catch (e) {}
     }
 
     let settings = {
       adEnabled: true,
-      adSteps: 2,
+      adSteps: 3,
       adsgramBlockId: "",
       interstitialBlockId: "",
       rewardBlockId: "",
-      defaultAdSequence: "int_rew",
+      defaultAdSequence: "auto_3",
       appTitle: "Viral Video",
       appBadge: "PRO",
       botUsername: DEFAULT_BOT_USERNAME,
       miniAppUrl: MINI_APP_URL,
-      tutorialText: "1. Select any video.\n2. Watch the ad steps to unlock.\n3. Unlocked link stays active for 5 minutes."
+      tutorialText: "1. Select any video from the Home feed.\n2. Wait 3s for ad load, watch ad, then click the next step button.\n3. Unlocked link stays active for 3 minutes, then expires automatically."
     };
 
+    let AdController = null;
     let categories = ["VIRAL", "Exposed", "Hot", "PREMIUM", "Exclusive", "New"];
+
     let allVideos = [];
     let isVideosLoaded = false;
     let currentCat = "All";
-    let pendingShareVideo = null, pendingShareUrl = "", pendingShareText = "";
-    let activeVideo = null, activeStepsCount = 2, currentStep = 1;
-    let countdownInterval = null, flowCancelled = false, awaitingManualAction = false;
-    let lastAdAttemptAt = 0;
+    let pendingShareVideo = null;
+    let pendingShareUrl = "";
+    let pendingShareText = "";
 
-    function safeStorageGet(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (e) { return f; } }
-    function safeStorageSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-    function showErrorToast(msg) {
-      const t = document.getElementById("errorToast");
-      t.innerText = msg || "Ad failed. Please try again.";
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2500);
+    let activeVideo = null;
+    let activeStepsCount = 3;
+    let currentStep = 1;
+    let countdownInterval = null;
+    let flowCancelled = false;
+    let awaitingManualAction = false;
+    let lastAdCompletedAt = 0;
+
+    function formatStatNum(val) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return String(val || "0");
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
     }
 
-    let favs = safeStorageGet("favs", []);
-    let unlockedMap = safeStorageGet("unlocked_expiry_v2", {});
-    let watchedCount = parseInt(safeStorageGet("watched", 0), 10) || 0;
-
-    function getRemainingUnlockMs(id) {
-      const exp = unlockedMap[id];
-      return exp && exp > Date.now() ? exp - Date.now() : 0;
-    }
-    function formatRemaining(ms) {
-      const s = Math.ceil(ms / 1000);
-      return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s left`;
-    }
     function getStepsForVideo(video) {
       if (!settings.adEnabled) return 0;
       if (video && video.adSteps !== undefined && video.adSteps !== null && String(video.adSteps) !== "default") {
-        const p = parseInt(video.adSteps, 10);
-        if (!Number.isNaN(p) && p >= 0) return Math.min(p, 3);
+        const parsed = parseInt(video.adSteps, 10);
+        if (!Number.isNaN(parsed) && parsed >= 0) return parsed;
       }
-      return Math.min(parseInt(settings.adSteps, 10) || 2, 3);
+      return parseInt(settings.adSteps, 10) || 3;
     }
+
+    function showErrorToast(msg = "Ad failed. Please try again.") {
+      const toast = document.getElementById("errorToast");
+      toast.innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2500);
+    }
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    function loadUnlockedMap() {
+      const raw = safeStorageGet("unlocked_expiry", {});
+      if (Array.isArray(raw)) {
+        const now = Date.now();
+        const migrated = {};
+        raw.forEach(id => { migrated[id] = now + UNLOCK_DURATION_MS; });
+        safeStorageSet("unlocked_expiry", migrated);
+        return migrated;
+      }
+      return (raw && typeof raw === "object") ? raw : {};
+    }
+
+    let favs = safeStorageGet("favs", []);
+    let unlockedMap = loadUnlockedMap();
+    let watchedCount = parseInt(safeStorageGet("watched", 0), 10) || 0;
+
+    function pruneExpiredUnlocks() {
+      const now = Date.now();
+      let changed = false;
+      Object.keys(unlockedMap).forEach(id => {
+        if (!unlockedMap[id] || unlockedMap[id] <= now) {
+          delete unlockedMap[id];
+          changed = true;
+        }
+      });
+      if (changed) {
+        safeStorageSet("unlocked_expiry", unlockedMap);
+      }
+      return changed;
+    }
+
+    function getRemainingUnlockMs(id) {
+      const exp = unlockedMap[id];
+      if (!exp) return 0;
+      const rem = exp - Date.now();
+      return rem > 0 ? rem : 0;
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}m ${String(secs).padStart(2, "0")}s left`;
+    }
+
     function isVideoUnlocked(video) {
       if (!video) return false;
-      const steps = getStepsForVideo(video);
-      return steps <= 0 || getRemainingUnlockMs(video.id) > 0;
+      const stepsNeeded = getStepsForVideo(video);
+      if (stepsNeeded <= 0) return true;
+      return getRemainingUnlockMs(video.id) > 0;
     }
 
     const adControllersByBlock = {};
+
     function getAdControllerForBlock(blockId) {
-      const id = String(blockId || "").trim();
-      if (!id || !window.Adsgram || typeof window.Adsgram.init !== "function") return null;
-      if (!adControllersByBlock[id]) adControllersByBlock[id] = window.Adsgram.init({ blockId: id });
-      return adControllersByBlock[id];
+      const cleanId = String(blockId || "").trim();
+      if (!cleanId) return null;
+      if (!window.Adsgram || typeof window.Adsgram.init !== "function") return null;
+      if (!adControllersByBlock[cleanId]) {
+        adControllersByBlock[cleanId] = window.Adsgram.init({ blockId: cleanId });
+      }
+      return adControllersByBlock[cleanId];
     }
 
     function resolveAdSequence(video, totalSteps) {
       const steps = Math.max(1, parseInt(totalSteps, 10) || 1);
       const vidSeq = video && video.adSequence ? String(video.adSequence) : "default";
-      const mode = (vidSeq && vidSeq !== "default") ? vidSeq : (settings.defaultAdSequence || "int_rew");
+      const defSeq = settings && settings.defaultAdSequence ? String(settings.defaultAdSequence) : "auto_3";
+      const mode = (vidSeq && vidSeq !== "default") ? vidSeq : defSeq;
+
       const mapByMode = {
         auto_3: ["interstitial", "reward", "interstitial"],
+        auto: ["interstitial", "reward", "interstitial"],
         int_rew: ["interstitial", "reward"],
         rew_int: ["reward", "interstitial"],
-        reward: ["reward"],
-        interstitial: ["interstitial"]
+        int_int: ["interstitial", "interstitial"],
+        rew_rew: ["reward", "reward"],
+        interstitial: ["interstitial"],
+        reward: ["reward"]
       };
-      const base = mapByMode[mode] || ["interstitial", "reward"];
-      const seq = base.slice(0, steps);
-      while (seq.length < steps) seq.push(seq[seq.length - 1] || "reward");
-      return seq;
+
+      let seq = mapByMode[mode];
+      if (!seq) {
+        if (steps === 3) {
+          seq = ["interstitial", "reward", "interstitial"];
+        } else {
+          seq = Array.from({ length: steps }, (_, i) => (i % 2 === 0 ? "interstitial" : "reward"));
+        }
+      }
+
+      if (seq.length < steps) {
+        const padded = seq.slice();
+        while (padded.length < steps) {
+          padded.push(padded[padded.length - 1] || "interstitial");
+        }
+        return padded;
+      }
+      return seq.slice(0, steps);
     }
 
     function getAdConfigForStep(video, stepNum, totalSteps) {
       const seq = resolveAdSequence(video, totalSteps);
-      const type = seq[Math.max(0, stepNum - 1)] || "reward";
+      const type = seq[Math.max(0, stepNum - 1)] || "interstitial";
       const intBlock = String(settings.interstitialBlockId || settings.adsgramBlockId || "").trim();
       const rewBlock = String(settings.rewardBlockId || "").trim();
-      if (type === "reward" && rewBlock) return { type: "reward", label: "REWARD", blockId: rewBlock };
-      if (intBlock) return { type: "interstitial", label: "INT", blockId: intBlock };
-      return { type: "reward", label: "REWARD", blockId: rewBlock };
-    }
 
-    function logAdTelemetry(eventName, meta) {
-      if (!FIREBASE_URL) return;
-      fetch(`${FIREBASE_URL}/ad_telemetry.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          event: eventName,
-          source: startParamRaw,
-          uid: user.id,
-          ts: Date.now(),
-          ...meta
-        })
-      }).catch(() => {});
-    }
-
-    function clearTimers() { if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; } }
-    function cancelUnlockFlow() {
-      flowCancelled = true; awaitingManualAction = false; clearTimers();
-      document.getElementById("nextStepBtn").classList.remove("show");
-      document.getElementById("unlockModal").classList.remove("show");
-    }
-
-    function handleWatch(id) {
-      activeVideo = allVideos.find(v => v.id === id);
-      if (!activeVideo) return;
-      if (isVideoUnlocked(activeVideo)) { openTargetLink(activeVideo.link, true); return; }
-
-      const now = Date.now();
-      if (now - lastAdAttemptAt < AD_COOLDOWN_MS) {
-        const waitSec = Math.ceil((AD_COOLDOWN_MS - (now - lastAdAttemptAt)) / 1000);
-        showErrorToast(`Please wait ${waitSec}s before next ad request.`);
-        return;
+      if (type === "reward" && rewBlock) {
+        return {
+          type: "reward",
+          label: "REWARD",
+          blockId: rewBlock
+        };
       }
-      lastAdAttemptAt = now;
-
-      activeStepsCount = getStepsForVideo(activeVideo);
-      flowCancelled = false; awaitingManualAction = false; currentStep = 1;
-      document.getElementById("nextStepBtn").classList.remove("show");
-      document.getElementById("unlockModal").classList.add("show");
-      startPreAdCountdown(currentStep);
-    }
-
-    function runCountdown(seconds, onTick, onDone) {
-      clearTimers();
-      let rem = seconds;
-      onTick(rem);
-      countdownInterval = setInterval(() => {
-        if (flowCancelled) { clearTimers(); return; }
-        rem -= 1;
-        if (rem > 0) onTick(rem);
-        else { clearTimers(); onDone(); }
-      }, 1000);
-    }
-
-    function renderStepDots(total, activeIdx, doneCount) {
-      let h = "";
-      for (let i = 1; i <= total; i++) {
-        h += `<span class="dot-pill ${i <= doneCount ? "done" : i === activeIdx ? "active" : ""}"></span>`;
+      if (type === "interstitial" && intBlock) {
+        return {
+          type: "interstitial",
+          label: "INT",
+          blockId: intBlock
+        };
       }
-      document.getElementById("stepDots").innerHTML = h;
-    }
-
-    function startPreAdCountdown(stepNum) {
-      const total = activeStepsCount || 1;
-      awaitingManualAction = false;
-      document.getElementById("nextStepBtn").classList.remove("show");
-      document.getElementById("ringSpinner").classList.remove("paused");
-      renderStepDots(total, stepNum, stepNum - 1);
-      document.getElementById("countdownLabel").innerText = "AD LOAD";
-      document.getElementById("adModalTitle").innerText = "Loading Ad...";
-      document.getElementById("adChip").innerText = "PREPARING";
-      runCountdown(
-        PRE_AD_SECONDS,
-        (s) => { document.getElementById("countdownNum").innerText = `${s}s`; document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${total} — ${s}s`; },
-        () => { if (!flowCancelled) triggerAdForStep(stepNum); }
-      );
-    }
-
-    function triggerAdForStep(stepNum) {
-      const total = activeStepsCount || 1;
-      const cfg = getAdConfigForStep(activeVideo, stepNum, total);
-      document.getElementById("countdownNum").innerText = cfg.label;
-      document.getElementById("countdownLabel").innerText = "PLAYING";
-      document.getElementById("adModalTitle").innerText = `${cfg.label} Ad ${stepNum} Playing...`;
-      document.getElementById("adChip").innerText = `${cfg.label} PLAYING`;
-      logAdTelemetry("attempt", { blockId: cfg.blockId, type: cfg.type, step: stepNum });
-
-      const ctrl = getAdControllerForBlock(cfg.blockId);
-      const afterAd = (ok) => {
-        if (flowCancelled) return;
-        if (!ok) {
-          logAdTelemetry("fail", { blockId: cfg.blockId, type: cfg.type, step: stepNum });
-          showErrorToast("Ad failed. Please try again.");
-          cancelUnlockFlow();
-          return;
-        }
-        logAdTelemetry("complete", { blockId: cfg.blockId, type: cfg.type, step: stepNum });
-        startPostAdWait(stepNum);
+      return {
+        type: rewBlock ? "reward" : "interstitial",
+        label: rewBlock ? "REWARD" : "INT",
+        blockId: rewBlock || intBlock
       };
+    }
 
-      if (ctrl && typeof ctrl.show === "function") {
-        ctrl.show().then(() => afterAd(true)).catch(() => afterAd(false));
-      } else {
-        setTimeout(() => afterAd(true), 1000);
+    function initAdController() {
+      try {
+        const primaryBlock = String(settings.interstitialBlockId || settings.adsgramBlockId || settings.rewardBlockId || "").trim();
+        AdController = getAdControllerForBlock(primaryBlock);
+      } catch (e) {
+        AdController = null;
       }
-    }
-
-    function startPostAdWait(stepNum) {
-      const total = activeStepsCount || 1;
-      const isLast = stepNum >= total;
-      renderStepDots(total, isLast ? total : stepNum + 1, stepNum);
-      document.getElementById("countdownLabel").innerText = "WAIT";
-      document.getElementById("adModalTitle").innerText = "Ad Completed!";
-      document.getElementById("adChip").innerText = "STEP DONE";
-      runCountdown(
-        POST_AD_SECONDS,
-        (s) => { document.getElementById("countdownNum").innerText = `${s}s`; document.getElementById("adModalSub").innerText = `${s}s পর পরবর্তী বাটন আসবে...`; },
-        () => {
-          if (flowCancelled) return;
-          awaitingManualAction = true;
-          document.getElementById("ringSpinner").classList.add("paused");
-          document.getElementById("countdownNum").innerText = "✓";
-          document.getElementById("countdownLabel").innerText = "READY";
-          const btn = document.getElementById("nextStepBtn");
-          btn.innerText = isLast ? "🔓 Unlock & Watch Now (5m)" : `▶ Start Step ${stepNum + 1} of ${total}`;
-          btn.classList.add("show");
-        }
-      );
-    }
-
-    function onManualNextStepClick() {
-      if (!awaitingManualAction || flowCancelled || !activeVideo) return;
-      awaitingManualAction = false;
-      document.getElementById("nextStepBtn").classList.remove("show");
-      if (currentStep < activeStepsCount) {
-        currentStep += 1;
-        startPreAdCountdown(currentStep);
-      } else {
-        unlockedMap[activeVideo.id] = Date.now() + UNLOCK_DURATION_MS;
-        safeStorageSet("unlocked_expiry_v2", unlockedMap);
-        document.getElementById("unlockModal").classList.remove("show");
-        renderVideos();
-        openTargetLink(activeVideo.link, true);
-      }
-    }
-
-    function openTargetLink(url, countAsWatched) {
-      if (!url) return;
-      if (countAsWatched) { watchedCount++; safeStorageSet("watched", watchedCount); updateStats(); }
-      if (tg && url.includes("t.me") && typeof tg.openTelegramLink === "function") tg.openTelegramLink(url);
-      else if (tg && typeof tg.openLink === "function") tg.openLink(url);
-      else window.open(url, "_blank");
-    }
-
-    function getCleanBotUsername() {
-      const raw = String(settings.botUsername || DEFAULT_BOT_USERNAME).replace(/^@/, "").trim();
-      return raw || DEFAULT_BOT_USERNAME;
     }
 
     function applySettingsUI() {
@@ -723,157 +1505,790 @@
       document.getElementById("drawerTitle").innerText = `${settings.appTitle || "MINI APP"} ${settings.appBadge || "PRO"}`;
       document.title = `${settings.appTitle || "MINI APP"} ${settings.appBadge || "PRO"}`;
       document.getElementById("tutorialContent").innerText = settings.tutorialText || "";
+      initAdController();
     }
 
     function renderCategories() {
-      const allCats = ["All", ...(Array.isArray(categories) ? categories : Object.values(categories || {}))];
-      document.getElementById("catList").innerHTML = allCats.map(cat =>
-        `<button class="cat-btn ${cat === currentCat ? "active" : ""}" onclick="setCat('${String(cat).replace(/'/g, "\\'")}', this)">${cat}</button>`
-      ).join("");
+      const catList = document.getElementById("catList");
+      const list = Array.isArray(categories) ? categories : Object.values(categories || {});
+      const allCats = ["All", ...list.filter(c => c && String(c).toLowerCase() !== "all")];
+      if (!allCats.includes(currentCat)) currentCat = "All";
+
+      catList.innerHTML = allCats.map(cat => {
+        const safeAttr = String(cat).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button class="cat-btn ${cat === currentCat ? "active" : ""}" onclick="setCat('${safeAttr}', this)">${cat}</button>`;
+      }).join("");
     }
 
-    function debouncedRenderVideos() { clearTimeout(window._st); window._st = setTimeout(renderVideos, 120); }
+    function getSharedVideoIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const queryVideo = params.get("video") || params.get("post") || params.get("tgWebAppStartParam");
+      if (queryVideo) {
+        return queryVideo.startsWith("video_")
+          ? decodeStartParam(queryVideo.replace(/^video_/, ""))
+          : queryVideo;
+      }
+
+      const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param ? tg.initDataUnsafe.start_param : "";
+      if (startParam.startsWith("video_")) {
+        return decodeStartParam(startParam.replace(/^video_/, ""));
+      }
+      return null;
+    }
+
+    function focusSharedVideoIfAny() {
+      const sharedId = getSharedVideoIdFromUrl();
+      if (!sharedId) return;
+      const safeSelector = (window.CSS && typeof CSS.escape === "function") ? CSS.escape(String(sharedId)) : String(sharedId).replace(/"/g, '\\"');
+      const targetCard = document.querySelector(`.card[data-vid="${safeSelector}"]`);
+      if (targetCard) {
+        document.querySelectorAll(".card.highlight").forEach(c => c.classList.remove("highlight"));
+        targetCard.classList.add("highlight");
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function parseTimestampValue(val) {
+      if (val === undefined || val === null || val === "") return 0;
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const str = String(val).trim();
+      if (!str) return 0;
+      if (/^-?\d+(\.\d+)?$/.test(str)) {
+        const num = Number(str);
+        return Number.isFinite(num) ? num : 0;
+      }
+      const parsedDate = Date.parse(str);
+      return Number.isFinite(parsedDate) ? parsedDate : 0;
+    }
+
+    function getPostTimestamp(item) {
+      if (!item || typeof item !== "object") return 0;
+      const candidates = [
+        item.createdAt,
+        item.timestamp,
+        item.created_at,
+        item.updatedAt,
+        item.date
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        const ts = parseTimestampValue(candidates[i]);
+        if (ts > 0) return ts;
+      }
+      return 0;
+    }
+
+    function sortNewestFirst(list) {
+      return [...list].sort((a, b) => {
+        const timeA = getPostTimestamp(a);
+        const timeB = getPostTimestamp(b);
+        if (timeA !== timeB) return timeB - timeA;
+
+        const idA = String(a && a.id !== undefined ? a.id : "");
+        const idB = String(b && b.id !== undefined ? b.id : "");
+        const numA = Number(idA);
+        const numB = Number(idB);
+        if (idA !== "" && idB !== "" && Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
+          return numB - numA;
+        }
+
+        const cmp = idB.localeCompare(idA, undefined, { numeric: true, sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+
+        const idxA = typeof a._rawIndex === "number" ? a._rawIndex : 0;
+        const idxB = typeof b._rawIndex === "number" ? b._rawIndex : 0;
+        return idxB - idxA;
+      });
+    }
+
+    let searchDebounceTimer = null;
+    function debouncedRenderVideos() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderVideos, 120);
+    }
 
     function renderVideos() {
-      if (!isVideosLoaded) return;
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const filtered = allVideos.filter(v =>
-        (currentCat === "All" || (v.category && String(v.category).toLowerCase() === currentCat.toLowerCase())) &&
-        (!q || (v.title && v.title.toLowerCase().includes(q)))
-      );
-      document.getElementById("videoCount").innerText = filtered.length;
-      document.getElementById("videoGrid").innerHTML = filtered.map(v => {
-        const rem = getRemainingUnlockMs(v.id);
-        const isUnl = getStepsForVideo(v) <= 0 || rem > 0;
-        const isFav = favs.includes(v.id);
-        const safeId = String(v.id).replace(/'/g, "\\'");
-        return `
-          <div class="card" data-vid="${String(v.id).replace(/"/g, "&quot;")}">
-            <div class="thumb-wrap">
-              <img src="${v.thumb || ''}" alt="thumb" loading="lazy" onerror="this.src='https://picsum.photos/600/360?random=22'" />
-              <span class="cat-tag">${v.category || 'HOT'}</span>
-              ${v.showNewTag ? `<span class="new-tag">NEW</span>` : ""}
-            </div>
-            <div class="card-body">
-              ${v.channelName ? `<div class="channel-sub">📺 ${v.channelName}</div>` : ""}
-              <div class="card-title">${v.title || 'Untitled Video'}</div>
-              <div class="card-meta"><span>👁️ ${v.views ?? 12500}</span><span>${isUnl ? (rem > 0 ? `🔓 <span class="unl-timer">${formatRemaining(rem)}</span>` : "🔓 Unlocked") : "🔒 Locked"}</span></div>
-              <div class="card-actions">
-                <button class="btn-watch" onclick="handleWatch('${safeId}')">${isUnl ? '▶️ Watch Now' : '🔓 Unlock Video'}</button>
-                <button class="btn-icon-action btn-fav ${isFav ? 'saved' : ''}" onclick="toggleFav('${safeId}')">♥</button>
-                <button class="btn-icon-action" onclick="openPostShare('${safeId}')">📤</button>
-              </div>
-            </div>
+      pruneExpiredUnlocks();
+      const grid = document.getElementById("videoGrid");
+      const favGrid = document.getElementById("favGrid");
+
+      if (!isVideosLoaded) {
+        document.getElementById("videoCount").innerText = "...";
+        grid.innerHTML = `
+          <div class="feed-loader">
+            <div class="mini-spinner"></div>
+            <span>Loading videos...</span>
           </div>`;
-      }).join("");
+        favGrid.innerHTML = `<p style="color:var(--sub);font-size:13px;">Loading favorites...</p>`;
+        updateStats();
+        return;
+      }
+
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const orderedVideos = sortNewestFirst(allVideos);
+      const filtered = orderedVideos.filter(v => {
+        const matchCat = currentCat === "All" || (v.category && String(v.category).toLowerCase() === currentCat.toLowerCase());
+        const matchQ = !q ||
+          (v.title && String(v.title).toLowerCase().includes(q)) ||
+          (v.channelName && String(v.channelName).toLowerCase().includes(q));
+        return matchCat && matchQ;
+      });
+
+      document.getElementById("videoCount").innerText = filtered.length;
+      grid.innerHTML = filtered.length
+        ? filtered.map(v => createCardHTML(v)).join("")
+        : `<div class="card" style="padding:18px;text-align:center;color:var(--sub);">No videos found in "${currentCat}".</div>`;
+
+      const favItems = orderedVideos.filter(v => favs.includes(v.id));
+      favGrid.innerHTML = favItems.length
+        ? favItems.map(v => createCardHTML(v)).join("")
+        : `<p style="color:var(--sub);font-size:13px;">No favorites yet.</p>`;
+
       updateStats();
+      focusSharedVideoIfAny();
+    }
+
+    function createCardHTML(v) {
+      const isFav = favs.includes(v.id);
+      const remMs = getRemainingUnlockMs(v.id);
+      const stepsNeeded = getStepsForVideo(v);
+      const isUnl = stepsNeeded <= 0 || remMs > 0;
+      const safeId = String(v.id).replace(/'/g, "\\'");
+
+      let statusLabel = "🔒 Locked";
+      if (stepsNeeded <= 0) {
+        statusLabel = "🔓 Unlocked";
+      } else if (remMs > 0) {
+        statusLabel = `🔓 <span class="unl-timer">${formatRemaining(remMs)}</span>`;
+      }
+
+      const newBadge = v.showNewTag ? `<span class="new-tag">NEW</span>` : "";
+      const chLabel = v.channelName ? `<div class="channel-sub">📺 ${v.channelName}</div>` : "";
+
+      return `
+        <div class="card" data-vid="${String(v.id).replace(/"/g, "&quot;")}">
+          <div class="thumb-wrap">
+            <img src="${v.thumb || ''}" alt="thumb" loading="lazy" decoding="async" onerror="this.src='https://picsum.photos/600/360?random=22'" />
+            <span class="cat-tag">${v.category || 'HOT'}</span>
+            ${newBadge}
+          </div>
+          <div class="card-body">
+            ${chLabel}
+            <div class="card-title">${v.title || 'Untitled Video'}</div>
+            <div class="card-meta">
+              <span>👁️ ${formatStatNum(v.views ?? 12500)} • ❤️ ${formatStatNum(v.likes ?? 450)}</span>
+              <span>${statusLabel}</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-watch" onclick="handleWatch('${safeId}')">${isUnl ? '▶️ Watch Now' : '🔓 Unlock Video'}</button>
+              <button class="btn-icon-action btn-fav ${isFav ? 'saved' : ''}" onclick="toggleFav('${safeId}')" title="Favorite">♥</button>
+              <button class="btn-icon-action" onclick="openPostShare('${safeId}')" title="Share Link">📤</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStepDots(totalSteps, activeIdx, completedCount) {
+      const dotsWrap = document.getElementById("stepDots");
+      let html = "";
+      for (let i = 1; i <= totalSteps; i++) {
+        let cls = "dot-pill";
+        if (i <= completedCount) cls += " done";
+        else if (i === activeIdx) cls += " active";
+        html += `<span class="${cls}"></span>`;
+      }
+      dotsWrap.innerHTML = html;
+    }
+
+    function clearTimers() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function runCountdown(seconds, onTick, onDone) {
+      clearTimers();
+      let remaining = seconds;
+      onTick(remaining);
+
+      countdownInterval = setInterval(() => {
+        if (flowCancelled) {
+          clearTimers();
+          return;
+        }
+        remaining -= 1;
+        if (remaining > 0) {
+          onTick(remaining);
+        } else {
+          clearTimers();
+          onDone();
+        }
+      }, 1000);
+    }
+
+    function cancelUnlockFlow() {
+      flowCancelled = true;
+      awaitingManualAction = false;
+      clearTimers();
+      document.getElementById("nextStepBtn").classList.remove("show");
+      document.getElementById("unlockModal").classList.remove("show");
+    }
+
+    function handleWatch(id) {
+      activeVideo = allVideos.find(v => v.id === id);
+      if (!activeVideo) return;
+
+      if (isVideoUnlocked(activeVideo)) {
+        openTargetLink(activeVideo.link, true);
+        return;
+      }
+
+      const sinceLastAd = Date.now() - lastAdCompletedAt;
+      if (lastAdCompletedAt > 0 && sinceLastAd < AD_COOLDOWN_MS) {
+        const waitSec = Math.ceil((AD_COOLDOWN_MS - sinceLastAd) / 1000);
+        showErrorToast(`Please wait ${waitSec}s before next ad.`);
+        return;
+      }
+
+      activeStepsCount = getStepsForVideo(activeVideo);
+      flowCancelled = false;
+      awaitingManualAction = false;
+      currentStep = 1;
+      document.getElementById("nextStepBtn").classList.remove("show");
+      document.getElementById("unlockModal").classList.add("show");
+      startPreAdCountdown(currentStep);
+    }
+
+    function startPreAdCountdown(stepNum) {
+      const totalSteps = activeStepsCount || 1;
+      awaitingManualAction = false;
+      document.getElementById("nextStepBtn").classList.remove("show");
+      document.getElementById("ringSpinner").classList.remove("paused");
+      renderStepDots(totalSteps, stepNum, stepNum - 1);
+      document.getElementById("countdownLabel").innerText = "AD LOAD";
+      document.getElementById("adModalTitle").innerText = "Loading Ad...";
+      document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} — অ্যাড লোড হচ্ছে`;
+      document.getElementById("adChip").innerText = "PREPARING";
+
+      runCountdown(
+        PRE_AD_SECONDS,
+        (sec) => {
+          document.getElementById("countdownNum").innerText = `${sec}s`;
+          document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} — ${sec}s পর অ্যাড শুরু হবে`;
+        },
+        () => {
+          if (!flowCancelled) {
+            triggerAdForStep(stepNum);
+          }
+        }
+      );
+    }
+
+    function triggerAdForStep(stepNum) {
+      const totalSteps = activeStepsCount || 1;
+      const adCfg = getAdConfigForStep(activeVideo, stepNum, totalSteps);
+      document.getElementById("countdownNum").innerText = adCfg.label;
+      document.getElementById("countdownLabel").innerText = "PLAYING";
+      document.getElementById("adModalTitle").innerText = `${adCfg.label} Ad ${stepNum} Playing...`;
+      document.getElementById("adModalSub").innerText = `Step ${stepNum} of ${totalSteps} (${adCfg.type.toUpperCase()}) — Please watch the ad`;
+      document.getElementById("adChip").innerText = `${adCfg.label} PLAYING`;
+
+      const proceedAfterAd = (adSucceeded) => {
+        if (flowCancelled) return;
+        if (!adSucceeded) {
+          showErrorToast("Ad failed. Please try again.");
+          cancelUnlockFlow();
+          return;
+        }
+        lastAdCompletedAt = Date.now();
+        startPostAdWaitBeforeButton(stepNum);
+      };
+
+      const stepController = getAdControllerForBlock(adCfg.blockId) || AdController;
+      if (stepController && typeof stepController.show === "function") {
+        stepController.show()
+          .then(() => proceedAfterAd(true))
+          .catch(() => proceedAfterAd(false));
+      } else {
+        setTimeout(() => proceedAfterAd(true), 1200);
+      }
+    }
+
+    function startPostAdWaitBeforeButton(stepNum) {
+      const totalSteps = activeStepsCount || 1;
+      const isLastStep = stepNum >= totalSteps;
+      renderStepDots(totalSteps, isLastStep ? totalSteps : stepNum + 1, stepNum);
+      document.getElementById("countdownLabel").innerText = "WAIT";
+      document.getElementById("adModalTitle").innerText = "Ad Completed!";
+      document.getElementById("adChip").innerText = "STEP DONE";
+      document.getElementById("nextStepBtn").classList.remove("show");
+
+      runCountdown(
+        POST_AD_SECONDS,
+        (sec) => {
+          document.getElementById("countdownNum").innerText = `${sec}s`;
+          document.getElementById("adModalSub").innerText = isLastStep
+            ? `${sec}s পর আনলক বাটন আসবে...`
+            : `${sec}s পর Step ${stepNum + 1} এর বাটন আসবে...`;
+        },
+        () => {
+          if (flowCancelled) return;
+          awaitingManualAction = true;
+          document.getElementById("ringSpinner").classList.add("paused");
+          document.getElementById("countdownNum").innerText = "✓";
+          document.getElementById("countdownLabel").innerText = "READY";
+
+          const btn = document.getElementById("nextStepBtn");
+          if (stepNum < totalSteps) {
+            document.getElementById("adModalTitle").innerText = `Step ${stepNum} Complete!`;
+            document.getElementById("adModalSub").innerText = `Step ${stepNum + 1} শুরু করতে নিচের বাটনে প্রেস করুন`;
+            document.getElementById("adChip").innerText = "PRESS FOR NEXT STEP";
+            btn.innerText = `▶ Start Step ${stepNum + 1} of ${totalSteps}`;
+          } else {
+            document.getElementById("adModalTitle").innerText = "All Steps Completed!";
+            document.getElementById("adModalSub").innerText = "৩ মিনিটের জন্য লিংক আনলক করতে নিচের বাটনে প্রেস করুন";
+            document.getElementById("adChip").innerText = "READY TO UNLOCK";
+            btn.innerText = "🔓 Unlock & Watch Now (3m)";
+          }
+          btn.classList.add("show");
+        }
+      );
+    }
+
+    function onManualNextStepClick() {
+      if (!awaitingManualAction || flowCancelled || !activeVideo) return;
+      const totalSteps = activeStepsCount || 1;
+      awaitingManualAction = false;
+      document.getElementById("nextStepBtn").classList.remove("show");
+
+      if (currentStep < totalSteps) {
+        currentStep += 1;
+        startPreAdCountdown(currentStep);
+      } else {
+        markUnlockedForThreeMinutes(activeVideo.id);
+        document.getElementById("unlockModal").classList.remove("show");
+        openTargetLink(activeVideo.link, true);
+      }
+    }
+
+    function markUnlockedForThreeMinutes(id) {
+      unlockedMap[id] = Date.now() + UNLOCK_DURATION_MS;
+      safeStorageSet("unlocked_expiry", unlockedMap);
+      renderVideos();
+    }
+
+    function openTargetLink(url, countAsWatched = true) {
+      if (!url) return;
+      if (countAsWatched) {
+        watchedCount++;
+        safeStorageSet("watched", watchedCount);
+        updateStats();
+      }
+      if (tg && url.includes("t.me") && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else if (tg && typeof tg.openLink === "function") {
+        tg.openLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function getCleanBotUsername() {
+      const raw = String((settings && settings.botUsername) || DEFAULT_BOT_USERNAME).trim();
+      const cleaned = raw
+        .replace(/^https?:\/\/(t\.me|telegram\.me|telegram\.dog)\//i, "")
+        .replace(/^@/, "")
+        .split(/[/?#\s]/)[0]
+        .replace(/[^A-Za-z0-9_]/g, "");
+      if (!cleaned || cleaned.toLowerCase() === "yourbotusername" || cleaned.toLowerCase() === "playforearnofficialbot") {
+        return DEFAULT_BOT_USERNAME;
+      }
+      return cleaned;
+    }
+
+    function getCleanMiniAppUrl() {
+      const raw = String((settings && settings.miniAppUrl) || MINI_APP_URL).trim();
+      if (!raw || !/^https?:\/\//i.test(raw)) {
+        return MINI_APP_URL;
+      }
+      return raw.replace(/\/+$/, "") + "/";
+    }
+
+    function encodeStartParam(rawId) {
+      return String(rawId || "")
+        .replace(/-/g, "_M_")
+        .replace(/[^A-Za-z0-9_]/g, "");
+    }
+
+    function decodeStartParam(param) {
+      return String(param || "").replace(/_M_/g, "-");
+    }
+
+    function buildPostShareLink(videoId) {
+      const bot = getCleanBotUsername();
+      const safeParam = encodeStartParam("video_" + videoId);
+      return `https://t.me/${bot}?startapp=${safeParam}`;
+    }
+
+    function buildFormattedShareText(vid, shareUrl) {
+      const title = (vid && vid.title ? String(vid.title) : "Untitled Video").trim();
+      return `🔥 ${title} 🔥\n\n👉 Watch here: ${shareUrl}`;
+    }
+
+    function copyTextToClipboard(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    function openPostShare(videoId) {
+      const vid = allVideos.find(v => String(v.id) === String(videoId));
+      if (!vid) return;
+      pendingShareVideo = vid;
+      pendingShareUrl = buildPostShareLink(vid.id);
+      pendingShareText = buildFormattedShareText(vid, pendingShareUrl);
+
+      document.getElementById("sharePostTitle").innerText = vid.title || "Video Post";
+      document.getElementById("shareLinkText").innerText = pendingShareText;
+      document.getElementById("shareModal").classList.add("show");
+    }
+
+    function closeShareModal() {
+      document.getElementById("shareModal").classList.remove("show");
+    }
+
+    function copyPostShareLink() {
+      if (!pendingShareText) return;
+      copyTextToClipboard(pendingShareText);
+      if (tg && typeof tg.showAlert === "function") {
+        tg.showAlert("Title & Watch link copied!");
+      } else {
+        alert("Copied:\n\n" + pendingShareText);
+      }
+    }
+
+    function sendPostToTelegram() {
+      if (!pendingShareUrl) return;
+      const titleText = pendingShareVideo && pendingShareVideo.title
+        ? `🔥 ${pendingShareVideo.title} 🔥\n👉 Watch here:`
+        : "🔥 Watch here:";
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(pendingShareUrl)}&text=${encodeURIComponent(titleText)}`;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
+    }
+
+    const CACHE_KEYS = {
+      videos: "cache_videos_v1",
+      categories: "cache_categories_v1",
+      settings: "cache_settings_v1",
+      channels: "cache_channels_v1"
+    };
+
+    function hydrateFromCache() {
+      const cachedSettings = safeStorageGet(CACHE_KEYS.settings, null);
+      if (cachedSettings && typeof cachedSettings === "object") {
+        settings = { ...settings, ...cachedSettings };
+      }
+      const cachedCats = safeStorageGet(CACHE_KEYS.categories, null);
+      if (Array.isArray(cachedCats) && cachedCats.length) {
+        categories = cachedCats;
+      }
+      const cachedVideos = safeStorageGet(CACHE_KEYS.videos, null);
+      if (Array.isArray(cachedVideos) && cachedVideos.length) {
+        allVideos = sortNewestFirst(cachedVideos);
+        isVideosLoaded = true;
+      }
     }
 
     async function loadData() {
-      const cachedV = safeStorageGet("cache_videos_v2", null);
-      if (Array.isArray(cachedV) && cachedV.length) { allVideos = cachedV; isVideosLoaded = true; renderVideos(); }
-      applySettingsUI(); renderCategories();
+      hydrateFromCache();
+      applySettingsUI();
+      renderCategories();
+      renderVideos();
+      updateStats();
 
-      const fetchJson = async (p) => { try { const r = await fetch(`${FIREBASE_URL}/${p}.json`, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-      const [sData, catData, vData, cData] = await Promise.all([fetchJson("settings"), fetchJson("categories"), fetchJson("videos"), fetchJson("channels")]);
+      if (!FIREBASE_URL || FIREBASE_URL.includes("your-project-default-rtdb")) {
+        isVideosLoaded = true;
+        renderVideos();
+        return;
+      }
+
+      const fetchJson = async (path) => {
+        try {
+          const r = await fetch(`${FIREBASE_URL}/${path}.json`, { cache: "no-store" });
+          return r.ok ? await r.json() : null;
+        } catch (e) {
+          return null;
+        }
+      };
+
+      const [sData, catData, vData, cData] = await Promise.all([
+        fetchJson("settings"),
+        fetchJson("categories"),
+        fetchJson("videos"),
+        fetchJson("channels")
+      ]);
 
       if (sData && typeof sData === "object") {
         settings = {
           ...settings,
           ...sData,
+          botUsername: DEFAULT_BOT_USERNAME,
+          miniAppUrl: MINI_APP_URL,
           interstitialBlockId: String(sData.interstitialBlockId || sData.adsgramBlockId || "").trim(),
           rewardBlockId: String(sData.rewardBlockId || "").trim(),
-          defaultAdSequence: String(sData.defaultAdSequence || "int_rew").trim(),
+          defaultAdSequence: String(sData.defaultAdSequence || "auto_3").trim(),
           adEnabled: sData.adEnabled === false || sData.adEnabled === "false" ? false : true,
-          adSteps: parseInt(sData.adSteps, 10) || 2
+          adSteps: parseInt(sData.adSteps, 10) || 3
         };
+        safeStorageSet(CACHE_KEYS.settings, settings);
         applySettingsUI();
       }
-      if (Array.isArray(catData) && catData.length) categories = catData;
+
+      if (Array.isArray(catData) && catData.length) {
+        categories = catData;
+        safeStorageSet(CACHE_KEYS.categories, categories);
+      } else if (catData && typeof catData === "object") {
+        categories = Object.values(catData);
+        safeStorageSet(CACHE_KEYS.categories, categories);
+      }
       renderCategories();
 
-      if (Array.isArray(vData)) allVideos = vData.map((item, idx) => item ? { id: String(idx), ...item } : null).filter(Boolean);
-      else if (vData && typeof vData === "object") allVideos = Object.keys(vData).map(k => ({ id: k, ...vData[k] }));
-      safeStorageSet("cache_videos_v2", allVideos.slice(0, 120));
+      if (Array.isArray(vData)) {
+        allVideos = sortNewestFirst(
+          vData
+            .map((item, idx) => item && typeof item === "object" ? { id: String(idx), ...item, _rawIndex: idx } : null)
+            .filter(Boolean)
+        );
+      } else if (vData && typeof vData === "object") {
+        allVideos = sortNewestFirst(
+          Object.keys(vData).map((k, idx) => ({ id: k, ...vData[k], _rawIndex: idx }))
+        );
+      } else {
+        allVideos = [];
+      }
+      safeStorageSet(CACHE_KEYS.videos, allVideos.slice(0, 120));
       isVideosLoaded = true;
       renderVideos();
 
       if (cData && typeof cData === "object") {
-        document.getElementById("channelList").innerHTML = Object.values(cData).map(ch => `
-          <div class="card" style="padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-            <div><div style="font-weight:700;">${ch.name || 'Channel'}</div><div style="font-size:12px;color:var(--sub);">${ch.desc || ""}</div></div>
-            <button class="btn-watch" style="flex:none;padding:8px 14px;" onclick="openTargetLink('${String(ch.url || '').replace(/'/g, "\\'")}', false)">Join</button>
+        safeStorageSet(CACHE_KEYS.channels, cData);
+        const cList = document.getElementById("channelList");
+        cList.innerHTML = Object.values(cData).map(ch => `
+          <div class="card" style="padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <div style="font-weight:700;">${ch.name || 'Channel'}</div>
+              <div style="font-size:12px;color:var(--sub);">${ch.desc || ""}</div>
+            </div>
+            <button class="btn-watch" style="flex:none;padding:8px 14px;" onclick="openTargetLink('${String(ch.url || '').replace(/'/g, "\'")}', false)">Join</button>
           </div>
         `).join("");
       }
     }
 
-    function toggleFav(id) { favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id]; safeStorageSet("favs", favs); renderVideos(); }
+    function toggleFav(id) {
+      if (favs.includes(id)) {
+        favs = favs.filter(x => x !== id);
+      } else {
+        favs.push(id);
+      }
+      safeStorageSet("favs", favs);
+      updateStats();
+      renderVideos();
+    }
+
     function updateStats() {
+      pruneExpiredUnlocks();
+      const activeUnlockedCount = Object.keys(unlockedMap).filter(id => getRemainingUnlockMs(id) > 0).length;
       document.getElementById("stFav").innerText = favs.length;
-      document.getElementById("stUnl").innerText = Object.keys(unlockedMap).filter(id => getRemainingUnlockMs(id) > 0).length;
+      document.getElementById("stUnl").innerText = activeUnlockedCount;
       document.getElementById("stWat").innerText = watchedCount;
     }
-    function setCat(cat, el) { currentCat = cat; document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderVideos(); }
+
+    function setCat(cat, el) {
+      currentCat = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderVideos();
+    }
+
     function switchTab(tab, el) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.getElementById("tab-" + tab)?.classList.add("active");
-      if (el) { document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active")); el.classList.add("active"); }
+      const target = document.getElementById("tab-" + tab);
+      if (target) target.classList.add("active");
+      if (el) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        el.classList.add("active");
+      }
     }
-    function toggleDrawer() { document.getElementById("drawer").classList.toggle("open"); document.getElementById("overlay").classList.toggle("show"); }
-    function toggleTheme() { document.body.classList.toggle("light"); }
-    function toggleSearch() { const b = document.getElementById("searchBox"); b.classList.toggle("show"); if (b.classList.contains("show")) document.getElementById("searchInput").focus(); }
-    function openPostShare(videoId) {
-      const vid = allVideos.find(v => String(v.id) === String(videoId));
-      if (!vid) return;
-      pendingShareVideo = vid;
-      pendingShareUrl = `https://t.me/${getCleanBotUsername()}?startapp=video_${encodeURIComponent(vid.id)}`;
-      pendingShareText = `🔥 ${vid.title || "Video"} 🔥\n👉 Watch here: ${pendingShareUrl}`;
-      document.getElementById("sharePostTitle").innerText = vid.title || "Video Post";
-      document.getElementById("shareLinkText").innerText = pendingShareText;
-      document.getElementById("shareModal").classList.add("show");
+
+    function toggleDrawer() {
+      document.getElementById("drawer").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
     }
-    function closeShareModal() { document.getElementById("shareModal").classList.remove("show"); }
-    function copyPostShareLink() { navigator.clipboard?.writeText(pendingShareText).catch(() => {}); }
-    function sendPostToTelegram() { openTargetLink(`https://t.me/share/url?url=${encodeURIComponent(pendingShareUrl)}`, false); }
-    function copyRefLink() { navigator.clipboard?.writeText(`https://t.me/${getCleanBotUsername()}?startapp=${user.id}`).catch(() => {}); }
-    function shareApp() { openTargetLink(`https://t.me/share/url?url=${encodeURIComponent(`https://t.me/${getCleanBotUsername()}?startapp=${user.id}`)}`, false); }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+    }
+
+    function toggleSearch() {
+      const box = document.getElementById("searchBox");
+      box.classList.toggle("show");
+      if (box.classList.contains("show")) {
+        document.getElementById("searchInput").focus();
+      }
+    }
+
+    function getShareLink() {
+      const bot = getCleanBotUsername();
+      return `https://t.me/${bot}?startapp=${user.id}`;
+    }
+
+    function copyRefLink() {
+      const link = getShareLink();
+      copyTextToClipboard(link);
+      if (tg && typeof tg.showAlert === "function") {
+        tg.showAlert("Referral link copied!");
+      } else {
+        alert("Referral link copied:\n" + link);
+      }
+    }
+
+    function shareApp() {
+      const link = getShareLink();
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Watch viral videos here!")}`;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
+    }
+
+    setInterval(() => {
+      if (!Object.keys(unlockedMap).length) return;
+      const hadExpired = pruneExpiredUnlocks();
+      const timers = document.querySelectorAll(".card[data-vid] .unl-timer");
+      if (hadExpired) {
+        renderVideos();
+        return;
+      }
+      timers.forEach((el) => {
+        const card = el.closest(".card[data-vid]");
+        if (!card) return;
+        const vid = card.getAttribute("data-vid");
+        const remMs = getRemainingUnlockMs(vid);
+        if (remMs > 0) {
+          el.textContent = formatRemaining(remMs);
+        }
+      });
+    }, 1000);
 
     loadData();
     showEntryBotPopupIfNeeded();
   </script>
 
+  <!-- ==================== START: MINI APP USER TRACKER & LIVE ONLINE COUNTER (bordcast-bot) ==================== -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script>
-    (function () {
+    function initLiveUsersAndBroadcastTracker() {
       try {
-        const cfg = {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && typeof tg.ready === "function") {
+          tg.ready();
+        }
+
+        const broadcastFirebaseConfig = {
           apiKey: "AIzaSyCldZ8WALHata1hcCWrkNvrWau4_ojDzGRk",
           authDomain: "bordcast-bot.firebaseapp.com",
           databaseURL: "https://bordcast-bot-default-rtdb.firebaseio.com",
           projectId: "bordcast-bot"
         };
-        const app = firebase.apps.find(a => a.name === "neonOrbitBroadcastTracker") || firebase.initializeApp(cfg, "neonOrbitBroadcastTracker");
-        const db = app.database();
-        const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+
+        const trackerAppName = "neonOrbitBroadcastTracker";
+        const trackerApp =
+          firebase.apps.find((app) => app.name === trackerAppName) ||
+          firebase.initializeApp(broadcastFirebaseConfig, trackerAppName);
+
+        const trackerDb = trackerApp.database();
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+
+        // 1. Existing Telegram user save (kept identical)
         if (tgUser && tgUser.id) {
-          db.ref("mini_app_users/" + String(tgUser.id)).update({
-            chatId: String(tgUser.id),
-            openedMiniApp: true,
-            lastSource: startParamRaw,
-            lastSeenAt: Date.now()
-          });
+          const userId = String(tgUser.id).trim();
+          if (/^-?\d{5,15}$/.test(userId)) {
+            trackerDb.ref("mini_app_users/" + userId).update({
+              chatId: userId,
+              openedMiniApp: true,
+              username: tgUser.username || "",
+              firstName: tgUser.first_name || "",
+              lastName: tgUser.last_name || "",
+              lastSeenAt: Date.now()
+            });
+          }
         }
-        const sessionKey = tgUser?.id ? "tg_" + tgUser.id : "guest_" + Date.now();
-        const onlineRef = db.ref("live_online_users");
-        const me = onlineRef.child(sessionKey);
-        db.ref(".info/connected").on("value", s => {
-          if (s.val() === true) { me.onDisconnect().remove(); me.set({ active: true, ts: firebase.database.ServerValue.TIMESTAMP }); }
+
+        // 2. Real-time Live Online Users counter using Firebase presence
+        let sessionKey = "";
+        if (tgUser && tgUser.id) {
+          sessionKey = "tg_" + String(tgUser.id).trim();
+        } else {
+          try {
+            sessionKey = sessionStorage.getItem("live_session_id");
+            if (!sessionKey) {
+              sessionKey = "guest_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+              sessionStorage.setItem("live_session_id", sessionKey);
+            }
+          } catch (e) {
+            sessionKey = "guest_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+          }
+        }
+
+        const onlineRef = trackerDb.ref("live_online_users");
+        const myPresenceRef = onlineRef.child(sessionKey);
+        const connectedRef = trackerDb.ref(".info/connected");
+
+        connectedRef.on("value", (snap) => {
+          if (snap.val() === true) {
+            myPresenceRef.onDisconnect().remove();
+            myPresenceRef.set({
+              active: true,
+              ts: firebase.database.ServerValue.TIMESTAMP
+            });
+          }
         });
-        onlineRef.on("value", s => { const el = document.getElementById("liveUserCount"); if (el) el.innerText = String(s.exists() ? s.numChildren() : 1); });
-      } catch (e) {}
-    })();
+
+        // Listen and update the top-corner live active user count
+        const liveCountEl = document.getElementById("liveUserCount");
+        onlineRef.on("value", (snap) => {
+          const count = snap.exists() ? snap.numChildren() : 1;
+          if (liveCountEl) {
+            liveCountEl.innerText = String(count);
+          }
+        });
+      } catch (err) {
+        console.error("Broadcast / Live user tracker error:", err);
+      }
+    }
+    if (document.readyState === "complete") {
+      setTimeout(initLiveUsersAndBroadcastTracker, 400);
+    } else {
+      window.addEventListener("load", () => setTimeout(initLiveUsersAndBroadcastTracker, 400), { once: true });
+    }
   </script>
+  <!-- ==================== END: MINI APP USER TRACKER & LIVE ONLINE COUNTER (bordcast-bot) ==================== -->
 </body>
 </html>
